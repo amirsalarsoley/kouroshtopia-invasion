@@ -17,6 +17,8 @@
 | Simulation event → sound, particles, pose or subtitle | `feedback.js` |
 | Canvas primitives and positioning, projected stage geometry | `render/canvas.js`, `render/set.js` |
 | Smoke, fog, canal, windows, birds and escaping townspeople | `render/city.js`, `develop/SpriteSources/city.py` |
+| Pivoting spotlights, floor illumination and portal gas | `render/concert.js` |
+| Fracture paths, falling architecture and persistent ruins | `render/castle.js`, `feedback.js` |
 | Headbang, walking, hit, attack and defeat poses | `render/actors.js` |
 | Troop role icons, attacks, support and healing | `render/troops.js`, `feedback.js` |
 | Rage and victory hand, elbow and beat movement | `render/horns.js`, `Game/art/horns*.svg` |
@@ -84,6 +86,10 @@ Soldiers use hand-drawn Bézier paths in `soldiers.py` in **4× restored pixels*
 ## City animation
 
 `city.py` rebuilds the skyline, foreground and vapor texture atlas from the two `*-original.webp` files. The `#atmosphere` canvas shares the `#city` transform with the skyline so smoke and pedestrians stay registered during parallax. Draw distant effects in the painting's 1344 × 756 coordinates, and keep the fog at street level and the near water on `world` below the cast. `City.draw()` uses song time, caps distant updates at 30 Hz and holds a stationary view for reduced motion. The two groups of civilians are scenery, independent of combat.
+
+`unlight()` removes painted-in concert lights and builds `horizon.webp` for the sky behind the spires. `vortex()` paints `vortex.webp` in polar coordinates. The lamp yokes, lenses, shafts and floor pools use a shared aim point. Rotate the gas in local coordinates before flattening it to fit the portal; the gate bars are drawn separately.
+
+Each entry in `Castle` traces one breakable section in defense order. A far section uses `#skyline` and moves with the city. A near section uses `#wings`. Remaining wall HP controls the active crack. Cleared sections come from `layer - 1`, or ten on victory. The `breach` event reports the **next** layer; `end('win')` triggers the final collapse instead. The transient effect only animates debris, so retry, reduced motion and frame skips all show the correct castle.
 
 ## Verify a change
 

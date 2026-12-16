@@ -212,7 +212,9 @@ const City = (() => {
   }
 
   let last = -Infinity;
-  function draw(seconds, low) {
+  let lastCleared = -1;
+  let lastDamage = 0;
+  function draw(seconds, low, cleared, damage, effects) {
     if (!vapor.naturalWidth || !skyline.naturalWidth) return;
     const t = low ? 0 : seconds;
     // Street fog is on the near plane, behind the cast but in front of the
@@ -221,9 +223,12 @@ const City = (() => {
     mist(world, t, 810, 540, 630, 89, -19, .21);
     channelWater(t);
     mist(world, t, 234, 718, 885, 113, 24, .2);
-    if (Math.abs(t - last) < 1 / 30) return;
+    if (lastCleared === cleared && lastDamage === damage && Math.abs(t - last) < 1 / 30) return;
     last = t;
+    lastCleared = cleared;
+    lastDamage = damage;
     c.clearRect(0, 0, 1344, 756);
+    Castle.draw(c, true, cleared, damage, effects, seconds, low);
     plume(t, 370, 161, 151, 58, 6.1, 58, .66);
     plume(t, 532, 197, 203, 124, 8.5, 84, .76);
     plume(t, 586, 264, 99, 96, 6.7, 47, .53);
@@ -237,5 +242,5 @@ const City = (() => {
     mist(c, t, 349, 461, 736, 55, 23, .13);
     mist(c, t, 283, 531, 860, 90, 16, .21);
   }
-  return { draw };
+  return { draw, cloud };
 })();

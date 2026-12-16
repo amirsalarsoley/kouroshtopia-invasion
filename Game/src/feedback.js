@@ -11,6 +11,15 @@ function createFeedback(app) {
   function pop(label, x, y, color = gold, size = 26) {
     scene.effect('label', 0.72, { label, x, y, color, size });
   }
+  function collapse(index) {
+    scene.breached = scene.time;
+    scene.shake(16);
+    scene.effect('collapse', 1.04, { index });
+    scene.effect('shock', .62, { x: 1122, y: 484 });
+    impact(true);
+    sound(880, 90, .76, 'noise', .42, .15);
+    sound(420, 64, .43, 'noise', .28, .52);
+  }
   /**
    * Synchronous Siege event sink. Render-only values must not affect the outcome.
     * Examples: strike(troop, hit), catch(perfect, souls), hurt(amount, cause).
@@ -168,11 +177,9 @@ function createFeedback(app) {
         pop(tr('Repaired', 'تعمیر شد'), 1083, 405, violet);
         break;
       case 'breach':
-        fx.breached = fx.time;
+        // The simulation sends the number of the *next* defense.
+        collapse(a - 2);
         fx.burst(1122, 484, violet, 65);
-        fx.shake(16);
-        fx.effect('shock', 0.62, { x: 1122, y: 484 });
-        impact(true);
         app.hud.notice(tr(...hints[a - 1]), 5);
         if (a === 4 || a === 7) state.tier = state.game.unlocked;
         speak(a);
@@ -187,6 +194,7 @@ function createFeedback(app) {
         app.panels.panel('');
         speak(a === 'win' ? 11 : 15);
         if (a === 'win') {
+          collapse(9);
           charm(4);
           fx.burst(1122, 484, gold, 60);
         } else sound(277, 70, 0.66, 'triangle', 0.4);

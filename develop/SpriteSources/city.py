@@ -79,6 +79,88 @@ def sky(city):
     return clean
 
 
+def unlight(city, wings):
+    """Remove fixed stage lamps, cones and their color casts before relighting."""
+    y, x = np.mgrid[:756, :1344]
+    for image in (city, wings):
+        pixels = np.array(image)
+        rgb = pixels[:, :, :3].astype(float)
+        # Keep the stone texture under the warm shaft on the left and the
+        # reflected red light on the cathedral, in both parallax layers.
+        warm = np.clip((rgb[:, :, 0] - rgb[:, :, 2] + 17) / 76, 0, 1)
+        warm *= np.clip((302-y)/108, 0, 1) * np.clip((350-x)/105, 0, 1) * np.clip((x-90)/30, 0, 1)
+        rgb -= warm[:, :, None] * [124, 98, 37]
+        rose = np.clip((rgb[:, :, 0] - rgb[:, :, 1] + 6) / 66, 0, 1)
+        rose *= np.clip((303-y)/120, 0, 1) * (x > 954) * np.clip((1105-x)/50, 0, 1)
+        rgb -= rose[:, :, None] * [85, 31, 24]
+        pixels[:, :, :3] = np.clip(rgb, 0, 255)
+        image.paste(Image.fromarray(pixels))
+
+    # Continue open sky behind the hanging lights. Protect roof and chimney
+    # silhouettes, including the two narrow chimney caps.
+    mask = Image.new("L", city.size)
+    pen = ImageDraw.Draw(mask)
+    pen.polygon([275,0, 550,0, 473,88, 464,150, 441,190, 423,239, 404,219,
+                 381,221, 378,170, 380,162, 370,159, 361,162, 363,171, 360,222,
+                 346,223, 345,200, 347,194, 344,187, 331,187, 329,194, 332,201,
+                 331,222, 306,222, 275,150], 255)
+    clouds = city.crop((548, 0, 667, 238)).resize((268, 245))
+    clean = city.copy()
+    clean.paste(clouds, (275, 0))
+    # Feather sky into the lunar halo but keep a crisp edge at the masonry.
+    blend = mask.filter(ImageFilter.GaussianBlur(6))
+    weight = np.clip((x-412)/42, 0, 1) * np.clip((200-y)/60, 0, 1)
+    alpha = np.asarray(mask)*(1-weight) + np.asarray(blend)*weight
+    city.paste(clean, mask=Image.fromarray(alpha.astype("uint8")))
+    # Remove the light on the right without painting over the slate spire.
+    bare = ImageOps.mirror(city.crop((867, 0, 914, 120)))
+    mask = Image.new("L", bare.size)
+    ImageDraw.Draw(mask).polygon([0,0, 46,0, 46,110, 31,104, 20,45, 0,45], 255)
+    city.paste(bare, (919, 0), mask)
+    # This plate is revealed only where the three spires and arches shear
+    # away. The lower half includes a much more distant, hazy line of roofs.
+    plate = city.crop((825, 0, 967, 338))
+    far = city.crop((593, 0, 656, 338)).resize(plate.size)
+    mix = np.clip((np.arange(338)-196)/106, 0, 1)[:, None, None]
+    # Interpolate the original cloud color *around* the masonry, so a blue
+    # triangle doesn't remain where the tip of a spire used to be.
+    source = np.array(plate, dtype=float)
+    roofs = Image.new("L", plate.size)
+    pen = ImageDraw.Draw(roofs)
+    for u, tip, h, r in [(28, 120, 210, 15), (65, 87, 183, 17), (112, 37, 148, 20)]:
+        pen.polygon([u-4, tip, u+4, tip, u+r, h, u+r, 338, u-r, 338, u-r, h], 255)
+    pen.polygon([0, 231, 41, 219, 141, 138, 141, 338, 0, 338], 255)
+    pen.rectangle((128, 88, 141, 146), 255)
+    index = np.arange(plate.width)
+    for v, row in enumerate(np.array(roofs)):
+        known = index[row == 0]
+        if len(known):
+            for k in range(3):
+                source[v, :, k] = np.interp(index, known, source[v, known, k])
+        else:
+            source[v] = source[v-1]
+    rgb = gaussian_filter(source, (2, 1, 0))*(1-mix) + np.asarray(far)*mix
+    Image.fromarray(rgb.astype("uint8")).save(ART / "horizon.webp", lossless=True)
+
+
+def vortex():
+    """Paint turbulent, trailing filaments in polar space for the portal."""
+    y, x = np.mgrid[-1:1:512j, -1:1:512j]
+    r = np.hypot(x, y)
+    field = noise(r.shape)
+    angle = np.arctan2(y, x) + 6.8*r + .15*field
+    wave = np.sin(angle*4 + 1.3*np.cos(3*angle-5*r))
+    stream = np.clip(.5 + .39*wave + .13*field, 0, 1)
+    wisps = np.clip(.42 + .55*np.sin(7*angle-6*r) + .14*field, 0, 1)**5
+    core = np.exp(-r*r*26)
+    shade = np.clip(.12 + .46*stream + .25*wisps + .75*core + .11*field, 0, 1)
+    stops = [[39, 12, 74], [84, 30, 145], [149, 57, 216],
+             [199, 108, 255], [247, 187, 255], [255, 251, 255]]
+    rgb = np.stack([np.interp(shade, np.linspace(0, 1, len(stops)), channel)
+                    for channel in zip(*stops)], axis=-1)
+    Image.fromarray(rgb.astype("uint8")).save(ART / "vortex.webp", quality=95, method=6)
+
+
 def bridge_houses(city):
     """Complete both ends of the stone bridges behind the moving crowds."""
     scale = 4
@@ -283,6 +365,8 @@ if __name__ == "__main__":
     city = sky(Image.open(HERE / "city-original.webp").convert("RGB"))
     wings = Image.open(HERE / "wings-original.webp").convert("RGBA")
     facades(city, wings)
+    unlight(city, wings)
     city.save(ART / "stage.webp", lossless=True, method=5)
     wings.save(ART / "wings.webp", lossless=True, method=5)
     clouds()
+    vortex()

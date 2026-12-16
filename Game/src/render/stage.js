@@ -11,7 +11,6 @@ const Stage = (() => {
     violet,
     tau,
     clamp,
-    heavyPart,
     sprite,
     glow,
     line,
@@ -55,32 +54,10 @@ const Stage = (() => {
     }
     lights(b, active, low) {
       const pulse = low ? 0 : 0.5 + 0.5 * Math.cos(b * tau);
-      const heavy = active && heavyPart(b);
-      const beam = heavy ? (b >= 256 ? '#a445ff' : '#fb3928') : '#6eb9ff';
       const c = world;
-      c.save();
-      c.globalCompositeOperation = 'screen';
-      for (const [x, y, dir] of [
-        [943, 23, 1],
-        [375, 58, -1],
-        [462, 48, -1],
-      ]) {
-        const end = x + dir * (137 + (low ? 0 : 123 * Math.sin(b * 0.28 + x)));
-        c.beginPath();
-        c.moveTo(x - 8, y);
-        c.lineTo(x + 8, y);
-        c.lineTo(end + 126, 582);
-        c.lineTo(end - 126, 582);
-        c.closePath();
-        const g = c.createLinearGradient(x, y, end, 550);
-        g.addColorStop(0, x === 375 ? '#ffb860' : beam);
-        g.addColorStop(1, 'transparent');
-        c.globalAlpha = (heavy ? 0.49 : 0.21) + pulse * 0.12;
-        c.fillStyle = g;
-        c.fill();
-      }
-      c.restore();
-      glow(c, 1134, 500, 122, violet, 0.25 + pulse * 0.22);
+      Concert.lights(b, active, low);
+      glow(c, 1134, 500, 122, violet, 0.1 + pulse * 0.12);
+      if (low) b = 0;
       glow(c, 113, 389, 57, '#ff9443', 0.25 + 0.08 * Math.sin(10 * b));
       for (const [x, y, z] of motes) {
         const u = x + 19 * Math.sin(b * z + y),
@@ -124,14 +101,6 @@ const Stage = (() => {
           c.fillStyle = '#baeaff74';
           c.fillRect(1076 - i * 8, 428, 5, 145);
         }
-      const progress = 1 - g.wall / g.maxWall;
-      for (let i = 0; i < progress * 12 - 1; i++) {
-        const x = i % 2 ? 1080 : 1183,
-          y = 421 + i * 13,
-          d = i % 2 ? -1 : 1;
-        line(c, x, y, x + d * 17, y - 4, '#1c1028', 3);
-        line(c, x + d * 17, y - 4, x + d * 27, y + 6, '#1c1028');
-      }
       if (g.warning) incoming(g, b);
     }
     runners(g, input) {
@@ -235,10 +204,14 @@ const Stage = (() => {
         `${kick} translate(${(Math.random() - 0.5) * shake}px,${(Math.random() - 0.5) * shake}px) scale(1.012)`;
       $('city').style.transform =
         `translateZ(-18cqw) translateX(${low ? 0 : Math.sin(0.17 * b) * 0.75}cqw) scale(1.23)`;
-      City.draw(this.time, low);
+      const cleared = home ? 0 : g.outcome === 'win' ? 10 : g.layer - 1;
+      const damage = home ? 0 : 1 - g.wall / g.maxWall;
+      City.draw(this.time, low, cleared, damage, this.effects);
+      Castle.draw(world, false, cleared, damage, this.effects, this.time, low);
       flywheel(348, 693, 54, low ? 0 : b * 0.11);
       flywheel(991, 693, 54, low ? 0 : -b * 0.11);
-      if (!home) gate(g, b, low);
+      Concert.portal(b, g?.outcome === 'win', low);
+      if (!home && g.outcome !== 'win') gate(g, b, low);
       this.actors(g, b, home);
       this.lights(b, !home, low);
       if (!home) {

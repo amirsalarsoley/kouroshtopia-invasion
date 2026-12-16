@@ -55,7 +55,7 @@ const Scenery = (() => {
       g.layer - 1
     ];
     const phase = low ? 0 : b * 0.32;
-    glow(c, 1135, 493, 102, hue, 0.29);
+    glow(c, 1135, 493, 102, hue, 0.12);
     // The lock rises in sections as the layer loses strength.
     c.save();
     c.beginPath();
@@ -70,8 +70,8 @@ const Scenery = (() => {
     for (let i = 0; i < 5; i++) {
       const x = 1110 + i * 12,
         y = floor - Math.abs(2 - i) * 4;
-      line(c, x, 408, x, y, '#1b1126', 5);
-      line(c, x - 1, 408, x - 1, y, hue, 1.2);
+      line(c, x, 408, x, y, '#1b1126', 3.7);
+      line(c, x - 1, 408, x - 1, y, hue, .9);
       line(c, x - 4, y - 8, x, y + 3, '#312031', 2);
       line(c, x + 4, y - 8, x, y + 3, '#312031', 2);
     }
