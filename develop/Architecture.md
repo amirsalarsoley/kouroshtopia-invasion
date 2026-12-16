@@ -16,7 +16,9 @@
 | English/Persian copy and voice ID mapping | `content.js` |
 | Simulation event → sound, particles, pose or subtitle | `feedback.js` |
 | Canvas primitives and positioning, projected stage geometry | `render/canvas.js`, `render/set.js` |
+| Smoke, fog, canal, windows, birds and escaping townspeople | `render/city.js`, `develop/SpriteSources/city.py` |
 | Headbang, walking, hit, attack and defeat poses | `render/actors.js` |
+| Troop role icons, attacks, support and healing | `render/troops.js`, `feedback.js` |
 | Rage and victory hand, elbow and beat movement | `render/horns.js`, `Game/art/horns*.svg` |
 | Meteor flight, gate explosions and camera kick | `render/meteors.js`, `feedback.js`, `audio.js` |
 | Layer order, lighting, capture rings and transient effects | `render/stage.js` |
@@ -59,8 +61,9 @@ The primary pointer button buys an offer or sells an equipped boost immediately.
 Download the [Real-ESRGAN anime 6B ONNX export](https://huggingface.co/julienkay/Real-ESRGAN-onnx/resolve/1ce5efdac214aba21df96f678ccbb8f823c4ab56/onnx/RealESRGAN_x4plus_anime_6B.onnx) outside the repository. `enhance.py` verifies its SHA-256, restores detail on the intact RGB drawings, then `build_rigs.py` applies the joint masks. The original HUD images and runner are in `develop/SpriteSources/hud/`. Rebuild from the repository root with Python 3.11 and ImageMagick 7:
 
 ```sh
-python -m pip install pillow==13.0.0 numpy==2.4.6 onnxruntime==1.32.0
+python -m pip install pillow==13.0.0 numpy==2.4.6 onnxruntime==1.32.0 aggdraw==1.5.0 scipy==1.17.1
 python -B develop/SpriteSources/build_rigs.py /path/to/RealESRGAN_x4plus_anime_6B.onnx
+python -B develop/SpriteSources/city.py
 magick -background none -density 384 develop/SpriteSources/deflect.svg -resize 256x256 -depth 8 Game/art/q.png
 ```
 
@@ -69,6 +72,18 @@ The browser only needs the finished assets in `Game/art/`. When changing atlas d
 Trace in the original PNG's pixel coordinates. The generator supersamples the outlines and paints the normally hidden surfaces underneath. Keep Kourosh's neck on the torso, his beard on the head, and the head pivot inside their overlap at `(161, 42)`. Mia's corresponding pivot is `(49, 51)`. Change the outlines and `render/actors.js` pivots together. Inspect both extremes of a heavy beat, a hit, Rage, and the defeat pose; a neutral frame alone won't show exposed edges.
 
 For the horns gesture, rotate the sleeve and upper arm around `(111, 81)` under the shoulder armor. `Horns.lift()` rotates the resting elbow `(86, 137)` about that point. Both SVGs share the resulting elbow in torso space, using local anchors `(70, 22)` and `(44, 132)`. Check the lift and return during W, plus the win pose, in both cameras.
+
+Soldiers use hand-drawn Bézier paths in `soldiers.py` in **4× restored pixels**. Their original alpha includes road and shadow pixels. Trace the ink, paint hidden joints beneath, and return the body, moving arm, rear leg and front leg in that order. Divide by four when placing pivots in `actors.js`. Check the widest stride and both extremes of the strike on a contrasting background.
+
+## Troop feedback
+
+`Siege.nextWave` previews the next **occupied** row. The four rows take turns every three beats, including empty rows. Role paths in `Troops` are used as SVG in the HUD and as `Path2D` on the battlefield. The emblem color identifies the ability; the border and Roman numeral identify the tier.
+
+`strike(troop, hit)` reports each target before removal, including every guard hit by the Marshal. `hit.damage` is the actual HP lost after rounding and overkill, or `hit.panel` identifies a shield instead. `feedback.js` combines numbers for the same target on the same beat. The Warden's mark persists until the guard falls, even if another attack finishes it. `guardDown(guard, healed)` carries the health actually restored.
+
+## City animation
+
+`city.py` rebuilds the skyline, foreground and vapor texture atlas from the two `*-original.webp` files. The `#atmosphere` canvas shares the `#city` transform with the skyline so smoke and pedestrians stay registered during parallax. Draw distant effects in the painting's 1344 × 756 coordinates, and keep the fog at street level and the near water on `world` below the cast. `City.draw()` uses song time, caps distant updates at 30 Hz and holds a stationary view for reduced motion. The two groups of civilians are scenery, independent of combat.
 
 ## Verify a change
 

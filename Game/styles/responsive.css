@@ -43,8 +43,20 @@ html[lang='fa'] #offers em {
     gap: 0.36cqw;
   }
   .recruit {
-    width: 5.1cqw;
-    height: 5.1cqw;
+    width: 5.68cqw;
+    height: 7cqw;
+  }
+  .recruit small {
+    font-size: 1.33cqw;
+    line-height: 1.7cqw;
+  }
+  .recruit .roleIcon {
+    width: 2.25cqw;
+    height: 2.25cqw;
+  }
+  #wave {
+    font-size: 1.47cqw;
+    right: 10.5%;
   }
   .recruit b,
   .skill kbd {
@@ -65,10 +77,10 @@ html[lang='fa'] #offers em {
     font-size: 2cqw;
   }
   #tierPick {
-    left: 64%;
+    left: 65.3%;
   }
   #tierPick button {
-    min-width: 3.8cqw;
+    min-width: 3.65cqw;
     height: 5.3cqw;
   }
   #pauseBtn,

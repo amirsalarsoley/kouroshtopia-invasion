@@ -48,6 +48,16 @@ const Siege = (() => {
     get marchBeats() {
       return this.owned.has(2) ? 3 : 4;
     }
+    // Empty rows still take their turn. Preview the next actual departure.
+    get nextWave() {
+      const first = Math.floor(this.tick / 3) + 1;
+      for (let turn = first; turn < first + 4 && turn * 3 < END; turn++) {
+        const row = turn % 4;
+        const units = this.cells.slice(row * 4, row * 4 + 4).filter(Boolean);
+        if (units.length) return { row, units, beat: turn * 3 };
+      }
+      return null;
+    }
     get deflectPercent() {
       return (this.owned.has(4) ? 16 : 8) * (this.encore ? 3 : 1);
     }
@@ -240,8 +250,9 @@ const Siege = (() => {
       g.hitAt = this.b;
       if (g.hp > 0) return;
       this.guards.splice(this.guards.indexOf(g), 1);
-      if (g.marked) this.hp = Math.min(100, this.hp + 2);
-      this.emit('guardDown', g);
+      const healed = g.marked ? Math.min(100 - this.hp, 2) : 0;
+      this.hp += healed;
+      this.emit('guardDown', g, healed);
     }
     hurt(amount, cause) {
       this.hp = Math.max(0, this.hp - amount);
@@ -259,21 +270,32 @@ const Siege = (() => {
     }
     strike(t) {
       const vsGuard = this.guards.length > 0;
-      let power = [5, 4, 4, 3, 4][t.type];
+      const base = [5, 4, 4, 3, 4][t.type];
+      let power = base;
       if (!vsGuard && t.type === 0 && this.wall > this.maxWall * 0.5) power += 2;
       if (!vsGuard && t.type === 1 && this.wall <= this.maxWall * 0.3) power *= 2;
       if (vsGuard && t.type === 2) power *= 2;
+      const bonus = power > base;
       power *= powers[t.tier];
       if (t.support) power *= 1.25;
       const multiplier = this.armyMultiplier(vsGuard);
       if (!vsGuard && this.layer === 7 && this.b - this.entered < 8) power *= 1.25;
       t.last = this.b;
-      this.emit('strike', t, this.guards[0]);
       if (vsGuard) {
         const targets = t.type === 2 ? [...this.guards] : [this.guards[0]];
-        for (const g of targets) this.hitGuard(g, this.boostedHit(g, power, multiplier), t.type === 4);
-      } else if (this.panels) this.panels--;
-      else this.damage(this.boostedHit(this, power, multiplier));
+        for (const guard of targets) {
+          const damage = Math.round(this.boostedHit(guard, power, multiplier));
+          this.emit('strike', t, { guard, damage: Math.min(guard.hp, damage), bonus });
+          this.hitGuard(guard, damage, t.type === 4);
+        }
+      } else if (this.panels) {
+        this.emit('strike', t, { panel: this.panels });
+        this.panels--;
+      } else {
+        const damage = Math.round(this.boostedHit(this, power, multiplier));
+        this.emit('strike', t, { damage: Math.min(this.wall, damage), bonus });
+        this.damage(damage);
+      }
     }
     beat(n) {
       // Finish between bursts so the player never needs two fast catches during a parry.

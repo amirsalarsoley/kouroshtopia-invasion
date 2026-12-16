@@ -5,6 +5,7 @@ function createHud(app) {
   const { T, tr, names, roles, forts, abilityNames } = app.text;
   const { BPM, END, tiers, prices, cooldown, cost } = Rules;
   const { tempo, save } = app.audio;
+  let wave;
   function labels() {
     document.documentElement.lang = opt.fa ? 'fa' : 'en';
     document.querySelectorAll('[data-t]').forEach((el) => (el.textContent = T(el.dataset.t)));
@@ -23,7 +24,10 @@ function createHud(app) {
     $('recruits').innerHTML = names
       .map(
         (v, i) =>
-          `<button class="recruit" data-hire="${i}" aria-label="${tr(...v)}" title="${tr(...v)} · ${tr(...roles[i])}"><img alt="" src="art/unit${i}.png?v=hd"><span>${i + 1}</span><b>12</b></button>`,
+          `<button class="recruit" data-hire="${i}" style="--role:${Troops.colors[i]}"
+            aria-label="${tr(...v)} · ${tr(...roles[i])}">
+            <img alt="" src="art/unit${i}.png?v=hd"><span>${i + 1}</span><b>12</b>
+            ${Troops.icon(i)}<small>${tr(...app.text.labels[i])}</small></button>`,
       )
       .join('');
     save();
@@ -71,12 +75,30 @@ function createHud(app) {
     app.shop.paintShop();
     app.shop.paintStats();
     if (state.menuOpen) app.shop.drawerContents();
+    wave = state.game.nextWave;
+    $('wave').hidden = !wave;
+    if (wave) {
+      $('wave').innerHTML =
+        '<div dir="auto"></div>' +
+        wave.units.map((u) => Troops.icon(u.type)).join('') + '<i>»</i>';
+    }
+    if (state.menuOpen)
+      Array.from($('grid').children).forEach((cell, i) =>
+        cell.classList.toggle('next', Math.floor(i / 4) === wave?.row),
+      );
     updateTime();
   }
   function updateTime() {
     const seconds = Math.ceil(((END - state.game.b) * 60) / BPM);
     const clock = `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
     if ($('clock').textContent !== clock) $('clock').textContent = clock;
+    if (wave) {
+      const n = wave.row + 1;
+      const secs = Math.ceil(((wave.beat - state.game.b) * 60) / BPM);
+      const label = tr(`Row ${n} in ${secs}s`, `ردیف ${n} تا ${secs} ثانیه`);
+      const timer = $('wave').firstElementChild;
+      if (timer.textContent !== label) timer.textContent = label;
+    }
     if (state.game.b >= state.noticeUntil && $('notice').textContent) $('notice').textContent = '';
     if (!$('receipt').hidden && state.game.b >= state.receiptUntil) $('receipt').hidden = true;
     if (state.game.road > 0) app.shop.updateRoad();
@@ -106,10 +128,6 @@ function createHud(app) {
       el.classList.toggle('unpaid', state.game.souls < cost[key]);
       el.classList.toggle('active', key === 'w' && state.game.rage > state.game.b);
     }
-    if (state.menuOpen)
-      Array.from($('grid').children).forEach((cell, i) =>
-        cell.classList.toggle('next', Math.floor(i / 4) === (Math.floor(state.game.b / 3) + 1) % 4),
-      );
   }
 
   return { labels, notice, cameraMode, refresh, updateTime };

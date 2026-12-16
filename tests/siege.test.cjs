@@ -173,6 +173,53 @@ test('selling a merged soldier refunds half the total invested only once', () =>
   assert.equal(g.cells[0], null);
 });
 
+test('the next wave skips empty rows and predicts the actual supported march', () => {
+  const g = new Siege();
+  g.advance(1);
+  g.souls = 48;
+  g.hire(1, 0, 0);
+  g.hire(3, 0, 8);
+  g.hire(2, 0, 10);
+  const wave = g.nextWave;
+  assert.equal(wave.row, 2);
+  assert.equal(wave.beat, 6);
+  g.advance(wave.beat);
+  assert.deepEqual(g.troops.map((t) => t.type), wave.units.map((u) => u.type));
+  assert.equal(g.troops[0].support, false);
+  assert.equal(g.troops[1].support, true);
+  assert.equal(g.nextWave.beat, 12);
+  g.dismiss(0);
+  assert.equal(g.nextWave.beat, 18);
+});
+
+test('strike feedback reports each actual hit and capped healing on a marked kill', () => {
+  const hits = [], healing = [];
+  const g = new Siege((name, unit, result) => {
+    if (name === 'strike') hits.push(result);
+    if (name === 'guardDown') healing.push(result);
+  });
+  g.hp = 99;
+  g.guard();
+  g.guard();
+  g.strike({ type: 4, tier: 0 });
+  assert.equal(g.guards[0].marked, true);
+  assert.equal(g.hp, 99);
+  g.strike({ type: 2, tier: 0 });
+  assert.deepEqual(hits.map((h) => h.damage), [4, 4, 8]);
+  assert.notEqual(hits[1].guard, hits[2].guard);
+  assert.deepEqual(healing, [1, 0]);
+  assert.equal(g.hp, 100);
+  g.panels = 1;
+  g.wall = 6;
+  g.strike({ type: 1, tier: 0 });
+  assert.equal(hits[3].panel, 1);
+  assert.equal(hits[3].damage, undefined);
+  g.strike({ type: 1, tier: 0 });
+  assert.equal(hits[4].bonus, true);
+  assert.equal(hits[4].damage, 6);
+  assert.equal(g.layer, 2);
+});
+
 test('guards strike temporary troops, not their barracks', () => {
   const events = [];
   const g = new Siege((e) => events.push(e));

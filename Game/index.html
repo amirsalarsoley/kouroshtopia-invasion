@@ -9,11 +9,11 @@
     <meta name="theme-color" content="#100e18" />
     <title>Kouroshtopia: Invasion</title>
     <link rel="icon" href="art/e.png?v=hd" />
-    <link rel="stylesheet" href="styles/base.css" />
+    <link rel="stylesheet" href="styles/base.css?v=city" />
     <link rel="stylesheet" href="styles/menus.css" />
-    <link rel="stylesheet" href="styles/hud.css?v=hd" />
-    <link rel="stylesheet" href="styles/shop.css" />
-    <link rel="stylesheet" href="styles/responsive.css" />
+    <link rel="stylesheet" href="styles/hud.css?v=wave" />
+    <link rel="stylesheet" href="styles/shop.css?v=wave" />
+    <link rel="stylesheet" href="styles/responsive.css?v=wave" />
   </head>
   <body>
     <audio id="song" preload="auto">
@@ -44,8 +44,11 @@
     <main id="stage" class="home">
       <div id="camera">
         <div id="depth">
-          <img src="art/stage.webp" id="city" alt="" />
-          <img src="art/wings.webp" id="wings" alt="" />
+          <div id="city" aria-hidden="true">
+            <img src="art/stage.webp?v=city" id="skyline" alt="" />
+            <canvas width="2016" height="1134" id="atmosphere"></canvas>
+          </div>
+          <img src="art/wings.webp?v=city" id="wings" alt="" />
         </div>
         <canvas width="1344" height="756" id="actors"></canvas>
       </div>
@@ -136,6 +139,7 @@
         <div id="skills"></div>
         <div id="recruits"></div>
         <div id="tierPick"></div>
+        <div id="wave" hidden></div>
         <button id="drawerBtn" aria-expanded="false">
           <svg><use href="#chevron" /></svg><span data-t="shop">Shop</span>
         </button>
@@ -164,21 +168,23 @@
     <!-- No modules fetched via CORS: these factories also work from a local file. -->
     <script src="src/core/rules.js"></script>
     <script src="src/core/market.js"></script>
-    <script src="src/core/siege.js"></script>
+    <script src="src/core/siege.js?v=wave"></script>
     <script src="src/render/canvas.js?v=hd"></script>
     <script src="src/render/set.js"></script>
+    <script src="src/render/city.js"></script>
     <script src="src/render/horns.js?v=hd"></script>
-    <script src="src/render/actors.js?v=hd"></script>
+    <script src="src/render/troops.js"></script>
+    <script src="src/render/actors.js?v=wave"></script>
     <script src="src/render/meteors.js"></script>
-    <script src="src/render/stage.js?v=hd"></script>
-    <script src="src/content.js"></script>
+    <script src="src/render/stage.js?v=wave"></script>
+    <script src="src/content.js?v=wave"></script>
     <script src="src/audio.js"></script>
-    <script src="src/ui/shop.js?v=hd"></script>
-    <script src="src/ui/hud.js?v=hd"></script>
-    <script src="src/ui/panels.js?v=hd"></script>
-    <script src="src/feedback.js"></script>
-    <script src="src/controller.js"></script>
-    <script src="src/input.js"></script>
+    <script src="src/ui/shop.js?v=wave"></script>
+    <script src="src/ui/hud.js?v=wave"></script>
+    <script src="src/ui/panels.js?v=wave"></script>
+    <script src="src/feedback.js?v=wave"></script>
+    <script src="src/controller.js?v=wave"></script>
+    <script src="src/input.js?v=wave"></script>
     <script src="src/main.js"></script>
   </body>
 </html>

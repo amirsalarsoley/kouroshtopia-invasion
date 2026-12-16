@@ -6,14 +6,14 @@ function createFeedback(app) {
   const { sound, charm, impact, speak, silence, tempo } = app.audio;
   const { BPM } = Rules;
   const { cyan, gold, violet, red, guardX, troopX } = CanvasKit;
-  const { feedbackPosition, rankColor } = Actors;
+  const { feedbackPosition } = Actors;
   let lastVolume = -1;
   function pop(label, x, y, color = gold, size = 26) {
     scene.effect('label', 0.72, { label, x, y, color, size });
   }
   /**
    * Synchronous Siege event sink. Render-only values must not affect the outcome.
-   * Examples: strike(troop, guard?), catch(perfect, souls), hurt(amount, cause).
+    * Examples: strike(troop, hit), catch(perfect, souls), hurt(amount, cause).
    * A falling soldier is copied because the simulation removes it on this beat.
    */
   function event(name, a, b) {
@@ -87,16 +87,33 @@ function createFeedback(app) {
         fx.burst(troopX(b, state.game.b), (b.y || 590) - 52, red, 9);
         break;
       case 'strike': {
-        const tx = b ? guardX(b, state.game.b) : 1115,
-          ty = b ? 550 : 511;
-        fx.effect('attack', 0.19, {
-          x: troopX(a, state.game.b),
-          y: (a.y || 590) - 50,
-          tx,
-          ty,
-          color: rankColor[a.tier],
-        });
-        fx.burst(tx, ty, gold, 3);
+        const g = state.game;
+        const { guard, panel, bonus } = b;
+        const type = a.type, color = Troops.colors[type];
+        const tx = guard ? guardX(guard, g.b) : panel ? 1076 - (panel - 1) * 8 : 1115;
+        const ty = guard ? (guard.y ?? 596) - 53 : 484 + type * 14;
+        const x = troopX(a, g.b), y = (a.y ?? 593) - (a.height ?? 105) * .48;
+        const rhythm = type === 3 && g.troops.some((u) => u.start === a.start && u.support);
+        a.special = bonus || rhythm || (type === 4 && !!guard);
+        fx.effect('strike', .46, { x, y, tx, ty, type, special: a.special });
+        if (!fx.low) {
+          fx.burst(tx, ty, color, a.special ? 7 : 3);
+          if (rhythm) fx.effect('boost', .46, { x, y, color });
+        }
+        // One number per target and beat, even when a whole row connects.
+        const target = guard ?? (panel ? 'glass' : g.layer);
+        const total = fx.effects.find((f) => f.kind === 'damage' && f.target === target && f.birth === fx.time);
+        const amount = panel ? 1 : b.damage;
+        if (total) {
+          total.amount += amount;
+          if (!panel && total.color !== color) total.color = gold;
+        } else {
+          fx.effect('damage', .64, {
+            x: guard ? tx : panel ? 1040 : 1136,
+            y: guard ? (guard.y ?? 596) - 132 - 13 * guard.col : 447,
+            color: panel ? cyan : color, target, panel, amount,
+          });
+        }
         if (lastVolume !== state.game.tick) {
           sound(430, 92, 0.12, 'noise', 0.23);
           lastVolume = state.game.tick;
@@ -107,6 +124,11 @@ function createFeedback(app) {
       case 'fall': {
         const enemy = name === 'guardDown',
           x = enemy ? guardX(a, state.game.b) : troopX(a, state.game.b);
+        if (enemy && a.marked) {
+          const pulse = fx.effects.find((f) => f.kind === 'heal' && f.birth === fx.time);
+          if (pulse) pulse.amount += b;
+          else fx.effect('heal', .86, { x, y: (a.y ?? 596) - 65, amount: b });
+        }
         fx.effect('fall', 0.74, { x, y: a.y || 593, height: a.height || 105, unit: { ...a } });
         fx.burst(x, 541, enemy ? red : gold, enemy ? 20 : 7);
         if (enemy) impact();

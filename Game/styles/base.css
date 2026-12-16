@@ -105,6 +105,8 @@ canvas {
   pointer-events: none;
 }
 #city {
+  position: absolute;
+  inset: 0;
   transform: translateZ(-18cqw) scale(1.23);
 }
 #wings {

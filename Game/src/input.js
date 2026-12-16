@@ -49,17 +49,19 @@ function bindInputs(app) {
     else panel(a);
   };
   $('hud').addEventListener('pointerover', (e) => {
-    const card = e.target.closest('[data-offer]');
+    const card = e.target.closest('[data-offer], [data-hire]');
     if (!card || card.disabled || e.pointerType === 'touch') return;
+    const recruit = card.dataset.hire != null;
+    $('tooltip').classList.toggle('recruitTip', recruit);
     const id = +card.dataset.offer;
     const how = state.game.owned.has(id)
       ? tr('Left-click to sell', 'چپ‌کلیک برای فروش')
       : tr('Left-click to buy', 'چپ‌کلیک برای خرید');
-    $('tooltip').textContent = card.ariaLabel + '  ·  ' + how;
+    $('tooltip').textContent = recruit ? card.ariaLabel : card.ariaLabel + '  ·  ' + how;
     $('tooltip').hidden = false;
   });
   $('hud').addEventListener('pointerout', (e) => {
-    if (e.target.closest('[data-offer]')) $('tooltip').hidden = true;
+    if (e.target.closest('[data-offer], [data-hire]')) $('tooltip').hidden = true;
   });
   $('hud').addEventListener('pointerdown', (e) => {
     if (state.mode !== 'playing') return;

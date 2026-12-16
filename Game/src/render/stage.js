@@ -115,11 +115,9 @@ const Stage = (() => {
       g.guards.forEach((guard, i) => {
         const x = guardX(guard, b);
         const y = 596 - i * 21;
-        drawUnit(guard, x, y, b, true, 0, this.close ? 106 : 91);
-        c.fillStyle = '#190b1c';
-        c.fillRect(x - 23, y - 118, 46, 6);
-        c.fillStyle = red;
-        c.fillRect(x - 22, y - 117, (44 * guard.hp) / guard.max, 4);
+        guard.y = y;
+        guard.height = this.close ? 106 : 91;
+        drawUnit(guard, x, y, b, true, 0, guard.height);
       });
       if (g.panels)
         for (let i = 0; i < g.panels; i++) {
@@ -185,6 +183,15 @@ const Stage = (() => {
           ring(c, x, f.y, 22 + 77 * p, f.color, 5 * (1 - p));
           c.restore();
           glow(c, x, f.y, 96, f.color, 0.66 * (1 - p));
+        } else if (f.kind === 'strike') {
+          Troops.strike(f, p, this.low);
+        } else if (f.kind === 'heal') {
+          Troops.heal(f, p, this.low);
+        } else if (f.kind === 'damage') {
+          c.globalAlpha = clamp((1 - p) * 4);
+          text(c, f.panel ? `−${f.amount} ◇` : `−${f.amount}`, f.x,
+            f.y - (this.low ? 0 : 26 * p), f.color, 26);
+          c.globalAlpha = 1;
         } else if (f.kind === 'attack') {
           const x = f.x + (f.tx - f.x) * p,
             y = f.y + (f.ty - f.y) * p - 24 * Math.sin(p * Math.PI);
@@ -228,6 +235,7 @@ const Stage = (() => {
         `${kick} translate(${(Math.random() - 0.5) * shake}px,${(Math.random() - 0.5) * shake}px) scale(1.012)`;
       $('city').style.transform =
         `translateZ(-18cqw) translateX(${low ? 0 : Math.sin(0.17 * b) * 0.75}cqw) scale(1.23)`;
+      City.draw(this.time, low);
       flywheel(348, 693, 54, low ? 0 : b * 0.11);
       flywheel(991, 693, 54, low ? 0 : -b * 0.11);
       if (!home) gate(g, b, low);
@@ -236,6 +244,17 @@ const Stage = (() => {
       if (!home) {
         if (!g.outcome) this.runners(g, input);
         this.drawFX();
+        // Keep the badges legible above overlapping projectile trails.
+        for (const t of g.troops) Troops.badge(t, b, Actors.rankColor[t.tier], low);
+        for (const guard of g.guards) {
+          // Enemy health travels at boot level, clear of the ally badges.
+          const x = guardX(guard, b), y = guard.y + 7;
+          world.fillStyle = '#190b1c';
+          world.fillRect(x - 23, y - 3, 46, 6);
+          world.fillStyle = red;
+          world.fillRect(x - 22, y - 2, (44 * guard.hp) / guard.max, 4);
+          if (guard.marked) Troops.mark(x + 33, y);
+        }
       }
     }
   }

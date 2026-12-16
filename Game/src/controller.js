@@ -121,8 +121,11 @@ function createController(app) {
     } else if (/^[1-5]$/.test(key)) {
       if (state.game.hire(+key - 1, state.tier, state.selected)) {
         state.selected = -1;
-      } else if (state.game.souls < prices[state.tier])
-        notice(tr('Catch more souls with E', 'با E روح بیشتری بگیر'), 1.25);
+      } else if (state.game.souls < prices[state.tier]) {
+        const need = prices[state.tier] - state.game.souls;
+        const hint = tr(`Need ${need} more souls · E`, `با E ${need} روح دیگر بگیر`);
+        notice(`${hint} · ${tr(...app.text.roles[+key - 1])}`, 3);
+      }
     } else if (!state.game.cast(key) && state.game.ready[key] <= state.game.b)
       notice(tr('Not enough souls', 'روح کافی نیست'), 1.1);
     refresh();

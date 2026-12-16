@@ -10,12 +10,19 @@ function createText(app) {
     ['Boiler Drummer', 'طبل‌زن'],
     ['Lantern Warden', 'فانوس‌بان'],
   ];
+  const labels = [
+    ['Siege', 'محاصره'],
+    ['Finish', 'ضربه آخر'],
+    ['Guards', 'نگهبان‌ها'],
+    ['Buff row', 'تقویت'],
+    ['Heal', 'درمان'],
+  ];
   const roles = [
-    ['More damage above half wall HP', 'قدرت بیشتر در نیمه اول دیوار'],
-    ['Double damage below 30% wall HP', 'آسیب دوبرابر زیر ۳۰٪ دیوار'],
-    ['Hits all guards for double damage', 'ضربه دوبرابر به تمام نگهبانان'],
-    ['Boosts row allies by 25%', '۲۵٪ قدرت بیشتر برای هم‌ردیفی‌ها'],
-    ['Helps recover 2 HP per guard', '۲ جان برای هر نگهبان'],
+    ['+40% damage above 50% wall HP', '۴۰٪ آسیب بیشتر وقتی جان دیوار بالای ۵۰٪ است'],
+    ['Double damage at 30% wall HP or less', 'آسیب دوبرابر وقتی جان دیوار ۳۰٪ یا کمتر است'],
+    ['Double damage to every guard', 'آسیب دوبرابر به همهٔ نگهبان‌ها'],
+    ['+25% damage for non-drummers in this row', '۲۵٪ آسیب بیشتر برای هم‌ردیفی‌های غیرطبل‌زن'],
+    ['Marks guards on hit. Each marked kill heals up to 2 HP', 'نگهبان را نشان می‌زند؛ با شکست او تا ۲ جان می‌گیری'],
   ];
   const forts = [
     ['Violet Gate', 'دروازه بنفش'],
@@ -86,5 +93,5 @@ function createText(app) {
   };
   const abilityNames = { q: 'deflect', e: 'capture', w: 'scream', r: 'rain' };
 
-  return { tr, T, names, roles, forts, hints, lines, abilityNames };
+  return { tr, T, names, labels, roles, forts, hints, lines, abilityNames };
 }

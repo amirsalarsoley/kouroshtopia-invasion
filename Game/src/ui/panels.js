@@ -42,7 +42,8 @@ function createPanels(app) {
               `<div class="line"><img src="art/${k}.png?v=hd" alt=""><span><b>${T(abilityNames[k])}</b> · ${help[k]}</span></div>`,
           )
           .join('') +
-        `<hr><p>${tr('1–5 recruit. Triples merge. V switches view. B opens the shop. Left-click or tap to buy. Double-click or double-tap a soldier in the barracks to sell. Esc pauses.', '۱ تا ۵ استخدام. سه سرباز ترکیب می‌شوند. V تغییر دوربین و B فروشگاه. برای خرید چپ‌کلیک کن یا لمس کن. برای فروش روی سرباز در سربازخانه دوبار کلیک کن یا دو بار لمس کن. Esc توقف.')}</p>` +
+        `<hr><p>${tr('Recruit with 1–5. Each row sends a fresh wave every 8 seconds. Troops attack guards first, then the wall. Three matching recruits merge.', 'با ۱ تا ۵ سرباز بخر. هر ردیف هر ۸ ثانیه نیرو می‌فرستد. اول به نگهبان‌ها و بعد به دیوار حمله می‌کنند. سه سرباز یکسان ترکیب می‌شوند.')}</p>` +
+        `<p>${tr('B opens the shop. Click or tap to buy. Double-click or double-tap a barracks soldier to sell. V switches view. Esc pauses.', 'با B فروشگاه را باز کن. برای خرید کلیک کن یا لمس کن. برای فروش روی سرباز در سربازخانه دوبار کلیک کن یا دو بار لمس کن. V تغییر دوربین و Esc توقف.')}</p>` +
         action('back', true);
     } else if (kind === 'settings') {
       const slider = (k, en, fa, min = 0, max = 100) =>

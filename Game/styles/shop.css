@@ -55,7 +55,13 @@ html[lang='fa'] #drawerBtn {
   font-size: 1.65cqw;
 }
 .cell.next {
-  border-bottom-color: #97f6ee;
+  border-color: #97f6ee;
+  box-shadow: 0 0 0.4cqw #85fff95c;
+}
+.cell .roleIcon {
+  bottom: 0;
+  width: 1.6cqw;
+  height: 1.6cqw;
 }
 .cell img {
   width: 100%;
@@ -236,7 +242,19 @@ html[lang='fa'] #quickShop::before {
   z-index: 4;
   font-size: 1.31cqw;
 }
-#receipt:not([hidden]) ~ #tooltip {
+#tooltip.recruitTip {
+  right: auto;
+  top: auto;
+  bottom: 8cqw;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  direction: ltr;
+}
+html[lang='fa'] #tooltip.recruitTip {
+  direction: rtl;
+}
+#receipt:not([hidden]) ~ #tooltip:not(.recruitTip) {
   top: auto;
   bottom: 1.2%;
   right: 10%;

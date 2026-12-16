@@ -10,6 +10,7 @@ from pathlib import Path
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 from enhance import Ink
+from soldiers import SOLDIERS
 
 SOURCE = Path(__file__).resolve().parent
 ART = SOURCE.parents[1] / "Game" / "art"
@@ -203,76 +204,13 @@ def soloist(enhance):
     art.save("soloist", body, head, arm, mic)
 
 
-# Each soldier has a different silhouette. Follow the hem and the inside of
-# each boot separately, so a stride never drags a piece of cloak or gauntlet
-# across the road. Order: torso, action arm, rear leg, front leg.
-SOLDIERS = [
-    (
-        [0,0, 64,0, 58,17, 52,21, 52,32, 50,42, 45,46, 43,55, 39,62, 34,64,
-         28,60, 23,55, 23,44, 18,42, 17,53, 18,69, 0,69],
-        [49,22, 52,19, 55,18, 57,21, 63,20, 69,69, 54,69, 51,57, 47,49, 46,43, 49,37],
-        [23,51, 34,56, 35,63, 26,80, 25,93, 3,93, 17,70, 19,64],
-        [35,57, 42,52, 49,60, 63,93, 39,93, 36,72, 34,65],
-    ),
-    (
-        [0,0, 32,0, 31,25, 29,32, 33,36, 34,43, 33,53, 34,60, 28,63,
-         19,62, 11,60, 15,55, 3,45],
-        [26,33, 31,30, 35,12, 41,0, 73,0, 73,54, 39,53, 40,24, 34,32, 37,38,
-         33,43, 26,42],
-        [12,57, 20,56, 24,62, 22,71, 13,86, 17,96, 0,96, 0,76],
-        [22,59, 32,56, 41,68, 50,96, 30,96, 29,77, 23,68],
-    ),
-    (
-        [0,0, 73,0, 73,36, 45,36, 43,38, 43,49, 39,54, 33,56, 20,61,
-         12,66, 0,72],
-        [41,38, 46,39, 50,48, 73,36, 73,44, 55,54, 54,60, 47,60, 45,54, 40,48],
-        [14,60, 25,55, 32,55, 29,68, 21,82, 22,88, 0,88, 12,68, 14,65],
-        [32,54, 39,52, 45,56, 45,65, 55,83, 39,88, 35,70],
-    ),
-    (
-        [0,0, 44,0, 47,40, 38,45, 36,55, 30,56, 14,55, 6,50, 0,49],
-        [3,40, 13,42, 21,49, 35,53, 48,41, 66,24, 69,26, 57,47, 71,49,
-         71,72, 48,75, 40,80, 21,80, 13,75, 13,58, 16,55, 3,49],
-        [14,60, 23,66, 18,82, 20,90, 3,90, 5,79],
-        [40,76, 45,74, 53,90, 34,90, 37,80],
-    ),
-    (
-        [0,0, 50,0, 45,26, 40,36, 39,47, 37,53, 45,65, 43,69, 21,72,
-         13,70, 12,65, 0,73],
-        [36,33, 59,23, 69,25, 69,69, 50,69, 49,43, 54,37, 43,40, 34,40],
-        [13,65, 22,60, 27,67, 20,88, 5,90, 7,73],
-        [32,65, 37,58, 45,63, 51,90, 34,90],
-    ),
-    (
-        [16,0, 71,0, 71,67, 62,65, 60,63, 50,67, 45,67, 37,65,
-         39,60, 37,54, 35,46, 35,40, 27,37],
-        [0,32, 24,49, 30,51, 33,43, 37,43, 38,53, 32,58, 24,63, 16,61, 0,44],
-        [36,60, 46,61, 49,66, 42,89, 21,89, 21,67],
-        [49,63, 58,60, 63,66, 71,79, 71,89, 56,89, 49,70],
-    ),
-]
-
-
-def soldier(i, outlines, enhance):
-    art = Cutout(f"march{i}", enhance)
-    core, action, left, right = [art.trace(points, original=True) for points in outlines]
-    if i == 3:
-        # The drums hide the drummer's thighs in the original illustration.
-        for leg, x, foot in [(left, 23, 12), (right, 35, 43)]:
-            covered = art.blank()
-            stroke(covered, [x,50, foot,80], "#21161f", 10)
-            stroke(covered, [x,50, foot,80], "#59423b", 6)
-            covered.alpha_composite(leg)
-            leg.paste(covered)
-    art.save(f"rig{i}", core, action, left, right)
-
-
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("model", type=Path, help="RealESRGAN_x4plus_anime_6B.onnx")
     enhance = Ink(parser.parse_args().model)
     frontman(enhance)
     soloist(enhance)
-    for index, outlines in enumerate(SOLDIERS):
-        soldier(index, outlines, enhance)
+    for index, trace in enumerate(SOLDIERS):
+        art = Cutout(f"march{index}", enhance)
+        art.save(f"rig{index}", *trace(art))
     enhance.hud(SOURCE / "hud", ART)

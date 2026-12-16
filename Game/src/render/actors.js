@@ -2,7 +2,6 @@
 /** Sprite rig poses. Age timers are in song seconds, while musical gestures use fractional beats. */
 const Actors = (() => {
   const { world, tau, clamp, glow, line, ring, text, heavyPart, cyan, red, gold, troopX } = CanvasKit;
-  const { tiers } = Rules;
   // Keep all joint and foot coordinates in the original illustration's units.
   // Only the source rectangle uses the full resolution of the HD atlas.
   const rigs = {};
@@ -17,7 +16,7 @@ const Actors = (() => {
       rig.width = rig.cell / density;
       rig.height = image.naturalHeight / density;
     };
-    image.src = `art/${name}.webp?v=hd`;
+    image.src = `art/${name}.webp?v=${name.startsWith('rig') ? 'ink' : 'hd'}`;
   }
   /** Draw one of the equally sized atlas cells around its anatomical pivot.
    * Coordinates are pixels in the original cutout, angles are radians. */
@@ -135,7 +134,7 @@ const Actors = (() => {
     text(world, 'Q', 261, 350, '#fff8dd', 38);
   }
   // Centre X, hip Y, action pivot X/Y. Keep the pivot within the overlap
-  // shared by the body and action masks in SpriteSources/build_rigs.py.
+  // shared by the body and action masks in SpriteSources/soldiers.py.
   const joints = [
     [34, 55, 50, 29],
     [23, 59, 29, 37],
@@ -156,7 +155,9 @@ const Actors = (() => {
       step = moving ? Math.sin(phase) : 0;
     const attack = clamp(1 - (b - t.last) / 0.76),
       hurt = clamp(1 - (b - (t.hitAt ?? -10)) / 0.47);
-    const stride = step * 0.42;
+    const stride = step * 0.34;
+    // Lower the hips as the feet spread, lifting just the passing boot.
+    const settle = Math.max(0, step) * 3.8 + (img.height - hip) * (1 - Math.cos(stride));
     const swing = Math.sin(attack * Math.PI * 1.4);
     c.save();
     c.globalAlpha = clamp(1.5 - fall * 1.6);
@@ -167,7 +168,7 @@ const Actors = (() => {
     if (t.tier > 0 && !fall) glow(c, x, y - 0.51 * height, height * 0.67, rank, 0.22);
     c.translate(
       x + dir * (8 * swing - 14 * hurt - 26 * fall),
-      y - 5 * Math.abs(step) - Math.sin(fall * Math.PI) * 27,
+      y + settle - Math.sin(fall * Math.PI) * 27,
     );
     c.rotate(dir * (0.117 * swing - 0.14 * hurt - 1.35 * fall));
     c.scale(height / img.height, height / img.height);
@@ -178,29 +179,14 @@ const Actors = (() => {
     c.rotate(0.049 * Math.sin(phase) + dir * (0.12 * swing - 0.19 * hurt));
     c.scale(1, 1 + 0.021 * Math.cos(phase) - 0.11 * hurt);
     c.translate(-center, -hip);
-    part(img, 0);
-    const angles = [-1.1, 0.67, -0.86, 0.24, -0.76, -0.96];
+    // The far shoulder is hidden behind the breastplate, even on a full swing.
+    const behind = t.type === 4 || t.type === 5;
+    if (!behind) part(img, 0);
+    const angles = [-1.1, 0.53, -0.86, 0.19, -0.6, -0.96];
     part(img, 1, arm, shoulder, angles[t.type] * swing + 0.13 * step + dir * 0.4 * fall);
+    if (behind) part(img, 0);
     c.restore();
     if (hurt && !fall) glow(c, x, y - height * 0.55, 55, red, hurt * 0.77);
-    if (t.type !== 5 && !fall && height > 90) {
-      const top = y - height - 12;
-      c.fillStyle = '#140f1ced';
-      c.strokeStyle = rank;
-      c.lineWidth = 1.7;
-      c.beginPath();
-      c.roundRect(x - 17, top - 11, 34, 21, 5);
-      c.fill();
-      c.stroke();
-      text(c, tiers[t.tier], x, top + 6, rank, 17);
-      if (t.tier >= 2) {
-        for (const d of [-1, 1]) {
-          line(c, x + d * 17, top + 1, x + d * 29, top - 6, rank, 3);
-          if (t.tier >= 3) line(c, x + d * 17, top + 5, x + d * 26, top + 2, rank, 2);
-        }
-        if (t.tier === 4) text(c, '♛', x, top - 12, gold, 22);
-      }
-    }
   }
   function formation(g, b, s) {
     const n = g.troops.length;
@@ -212,7 +198,10 @@ const Actors = (() => {
       const k = 1 - Math.exp(-8 * (b - (t.frame ?? b)));
       t.stop = t.stop == null ? target : t.stop + (target - t.stop) * clamp(k);
       t.frame = b;
-      t.y = 593 - (n > 7 && i % 2 ? 44 : 0);
+      // Stagger a departing row while it is bunched up at the left edge.
+      const stagger = n > 7 ? 1 : clamp((t.at - b) / 1.5);
+      const floor = 593 - (i % 2) * 44 * stagger;
+      t.y = t.y == null ? floor : t.y + (floor - t.y) * clamp(k);
       t.height = scale + t.tier * 5;
       drawUnit(t, troopX(t, b), t.y, b, b < t.at, 0, t.height);
       if (g.rage > b) glow(world, troopX(t, b), t.y - 42, 65, red, 0.16 + 0.1 * Math.cos(tau * b));

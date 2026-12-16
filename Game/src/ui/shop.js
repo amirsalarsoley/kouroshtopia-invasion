@@ -106,7 +106,11 @@ function createShop(app) {
   function recruitReceipt(unit, action, refund) {
     const name = `${tr(...names[unit.type])} ${tiers[unit.tier]}`;
     const count = state.game.cells.filter(Boolean).length;
-    receipt(`${action} · ${name}`, refund ?? -prices[state.tier], `${tr('Barracks', 'سربازخانه')} · ${count}/16`);
+    const row = 1 + Math.floor(state.game.cells.indexOf(unit) / 4);
+    const detail = refund == null
+      ? `${tr(`Row ${row}`, `ردیف ${row}`)} · ${tr(...roles[unit.type])}`
+      : `${tr('Barracks', 'سربازخانه')} · ${count}/16`;
+    receipt(`${action} · ${name}`, refund ?? -prices[state.tier], detail, Troops.colors[unit.type]);
   }
   // Sample before and after the transaction, so capped heals, stacked
   // modifiers and partially elapsed cooldowns show their real values.
@@ -211,7 +215,7 @@ function createShop(app) {
     $('grid').innerHTML = state.game.cells
       .map(
         (u, i) =>
-          `<button data-slot="${i}" class="cell ${i === state.selected ? 'picked' : ''}" aria-label="${u ? tr(...names[u.type]) + ' ' + tiers[u.tier] : tr('Empty', 'خالی')} ${i + 1}">${u ? `<img src="art/unit${u.type}.png?v=hd" alt=""><b>${tiers[u.tier]}</b>` : '+'}</button>`,
+          `<button data-slot="${i}" class="cell ${i === state.selected ? 'picked' : ''}" aria-label="${u ? tr(...names[u.type]) + ' ' + tiers[u.tier] : tr('Empty', 'خالی')} ${i + 1}">${u ? `<img src="art/unit${u.type}.png?v=hd" alt="">${Troops.icon(u.type)}<b>${tiers[u.tier]}</b>` : '+'}</button>`,
       )
       .join('');
     const touch = matchMedia('(pointer:coarse)').matches;
