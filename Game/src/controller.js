@@ -39,6 +39,7 @@ function createController(app) {
     panel('');
     resetPoses();
     $('tooltip').hidden = true;
+    $('receipt').hidden = true;
     state.game = new Siege(event);
     state.menuOpen = false;
     state.selected = -1;
@@ -135,8 +136,9 @@ function createController(app) {
     const beat = song.ended ? END : (song.currentTime * BPM) / 60;
     const input = beat - (opt.offset * BPM) / 60000;
     const before = state.game.next;
+    const wall = state.game.wall;
     state.game.advance(beat, input, opt.assist ? 220 : 150);
-    if (state.game.tick !== shownTick || state.game.next !== before) {
+    if (state.game.tick !== shownTick || state.game.next !== before || state.game.wall !== wall) {
       shownTick = state.game.tick;
       refresh();
     }
@@ -164,6 +166,7 @@ function createController(app) {
       'wounded',
       'parried',
       'summon',
+      'meteorHit',
       'pluck',
       'command',
       'raised',

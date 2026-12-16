@@ -17,6 +17,7 @@
 | Canvas primitives and positioning, projected stage geometry | `render/canvas.js`, `render/set.js` |
 | Headbang, walking, hit, attack and defeat poses | `render/actors.js` |
 | Rage and victory hand, elbow and beat movement | `render/horns.js`, `Game/art/horns*.svg` |
+| Meteor flight, gate explosions and camera kick | `render/meteors.js`, `feedback.js`, `audio.js` |
 | Layer order, lighting, capture rings and transient effects | `render/stage.js` |
 | Settings, results, cooldowns, card glyphs and colors | `ui/panels.js`, `ui/hud.js`, `ui/shop.js` |
 
@@ -36,6 +37,8 @@ home → loading → playing → outro → end → home or loading
 
 For Mia's attack, `warning` holds an absolute deadline. `Rules.feedback` defines the wind-up, slow interval, permitted input window and playback rate. As the deadline approaches, `audio.tempo()` slows the media element, so soldiers, music, particles and incoming attacks slow together. Do not multiply the simulation delta by the rate again. Q has no normal cast or cooldown. `Siege.deflect` gates both the shield button and keyboard action. A successful Q clears the warning and blocks the hit; missing the deadline costs 20 HP.
 
+R queues a launch and a landing per meteor in `Siege.rain`, one pair per beat. Keep `Rules.meteorFlight` between zero and one beat to preserve event order. Only landing damages guards and the targeted layer. `Meteors.targets` supplies both the end of each arc and the centre of its explosion. The camera kick decays in song time, leaving the timing ring and HUD stationary. The stereo pass follows the remaining flight when the playback rate changes. The impact sound starts from the landing event, never from a timer.
+
 ## Adding events and content
 
 1. **Actions:** decide the outcome in `core/siege.js`, then use `this.emit(name, payload, optionalDetail)`. The simulation needs neither audio nor browser APIs. Handle the presentation in `feedback.js`. Never rely on an animation finishing to deliver damage.
@@ -47,6 +50,8 @@ For Mia's attack, `warning` holds an absolute deadline. `Rules.feedback` defines
 ### Shop input
 
 The primary pointer button buys an offer or sells an equipped boost immediately. For barracks, `selectCell()` in `ui/shop.js` recognizes two presses on the same soldier within 400 ms. It compares the unit object because the HUD can replace the buttons between presses. A merge replaces the unit, so the second press cannot accidentally sell the newly promoted soldier. `Siege.refund()` supplies the displayed and credited amount.
+
+`paintStats()` reads current combat modifiers from `Siege`. `trade()` samples the item's effect and wallet before and after the transaction, and `receipt()` displays the difference for four beats independently of tutorial notices. Keep `effectValue()` and `effectLabel()` in sync with the catalog. The next E reward includes the Glass Pick bonus before the catch. Boosted strikes retain their fractional remainder on each target, reset on a new defense.
 
 ## Rebuilding the cutouts
 

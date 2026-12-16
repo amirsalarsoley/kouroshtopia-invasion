@@ -114,6 +114,12 @@
           <div><i id="hpFill"></i><b id="health"></b></div>
           <img src="art/face.png" alt="" /><span id="heroLabel">Kourosh</span>
         </div>
+        <div id="wallet"><img src="art/e.png" alt="" /><b id="money">0</b></div>
+        <div id="playerStats"></div>
+        <div id="receipt" role="status" aria-atomic="true" hidden>
+          <div><b id="tradeTitle"></b> <strong id="tradePrice" dir="ltr"></strong></div>
+          <div id="tradeDetail"></div>
+        </div>
         <div class="bar defense">
           <div><i id="wallFill"></i><b id="layer"></b></div>
           <img src="art/castle.png" alt="" /><span id="fort"></span>
@@ -130,7 +136,6 @@
         <div id="skills"></div>
         <div id="recruits"></div>
         <div id="tierPick"></div>
-        <div id="wallet"><img src="art/e.png" alt="" /><b id="money">0</b></div>
         <button id="drawerBtn" aria-expanded="false">
           <svg><use href="#chevron" /></svg><span data-t="shop">Shop</span>
         </button>
@@ -164,6 +169,7 @@
     <script src="src/render/set.js"></script>
     <script src="src/render/horns.js"></script>
     <script src="src/render/actors.js"></script>
+    <script src="src/render/meteors.js"></script>
     <script src="src/render/stage.js"></script>
     <script src="src/content.js"></script>
     <script src="src/audio.js"></script>

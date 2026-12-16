@@ -2,9 +2,9 @@
 /** Maps simulation events to poses, sounds, particles, subtitles and the end-of-run transition. */
 function createFeedback(app) {
   const { state, scene, song, $ } = app;
-  const { tr, hints, names } = app.text;
+  const { tr, hints } = app.text;
   const { sound, charm, impact, speak, silence, tempo } = app.audio;
-  const { BPM, tiers, boosts } = Rules;
+  const { BPM } = Rules;
   const { cyan, gold, violet, red, guardX, troopX } = CanvasKit;
   const { feedbackPosition, rankColor } = Actors;
   let lastVolume = -1;
@@ -41,13 +41,20 @@ function createFeedback(app) {
         fx.shake(7);
         sound(82, 298, 0.55, 'sawtooth', 0.14);
         break;
-      case 'meteor': {
+      case 'meteorLaunch': {
         fx.summon = fx.time;
-        const x = 998 + Math.random() * 140;
-        fx.effect('meteor', 0.28, { x });
-        fx.burst(x, 551, red, 32);
-        fx.shake(11);
-        impact(true);
+        const flight = (Rules.meteorFlight * 60) / BPM;
+        fx.effect('meteor', flight, { index: a, birth: (b * 60) / BPM });
+        app.audio.meteorPass(flight);
+        break;
+      }
+      case 'meteorImpact': {
+        const { x, y } = Meteors.targets[a];
+        fx.meteorHit = fx.time;
+        fx.effect('explosion', 0.68, { x, y, index: a });
+        fx.burst(x, y, gold, 24);
+        fx.burst(x, y, '#ff562a', 19);
+        app.audio.meteorBlast();
         break;
       }
       case 'catch':
@@ -117,10 +124,7 @@ function createFeedback(app) {
       case 'merge':
         fx.command = fx.time;
         charm(name === 'merge' ? 4 : 1);
-        app.hud.notice(
-          `${tr(...names[a.type])}  ${tiers[a.tier]}  ·  ${name === 'merge' ? tr('Merged!', 'ترکیب شد!') : tr('Recruited', 'استخدام شد')}`,
-          1.6,
-        );
+        app.shop.recruitReceipt(a, name === 'merge' ? tr('Merged', 'ترکیب شد') : tr('Recruited', 'استخدام شد'));
         break;
       case 'full':
         app.hud.notice(
@@ -132,11 +136,10 @@ function createFeedback(app) {
         app.shop.splash(a);
         break;
       case 'sold':
-        app.hud.notice(`${tr(boosts[a][1], boosts[a][3])} · +${b}`, 2);
         charm(1);
         break;
       case 'dismiss':
-        app.hud.notice(`${tr(...names[a.type])} ${tiers[a.tier]} · +${b}`, 1.6);
+        app.shop.recruitReceipt(a, tr('Sold', 'فروخته شد'), b);
         charm(2);
         break;
       case 'repair':

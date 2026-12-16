@@ -86,7 +86,7 @@ One fresh press can claim one target. Holding E never repeats. Stray taps pay no
 | **Q · Deflect** | Free | Only during the cyan window | Block Mia’s hit, clear any glass panels and deal 8% of the active defense’s maximum HP. |
 | **E · Abduct Souls** | Earns souls | One tap per runner | Claim the resident crossing the ring. No aiming or cooldown beyond the timing rule. |
 | **W · Scream Rage** | 36 | 32 beats / 21.33 s | Double the attack speed of all active and arriving soldiers for 12 beats (8 s). Their march and deployment rates stay the same. |
-| **R · Meteorite Rainfall** | 96 | 64 beats / 42.67 s | Four impacts one beat apart, starting immediately. Each deals 6% of the targeted layer’s maximum HP and strikes every active guard for 20 damage. |
+| **R · Meteorite Rainfall** | 96 | 64 beats / 42.67 s | Four launches from the upper left, one beat apart. Each meteor flies for 0.84 beat, then explodes for 6% of the targeted layer’s maximum HP and 20 damage to every active guard. |
 
 All four start ready. Only E requires beat timing. Check funds and cooldown before spending; rejected inputs cost nothing. A successful cast starts recharge immediately. Show a preview of the damage or remaining time on focus. R stays tied to the targeted layer: if it breaks, leftover impacts still hit guards but spare the next wall.
 
@@ -150,7 +150,7 @@ Each row holds four cells. Columns are equal. A barracks joins its row’s next 
 
 ### Keep the rules legible
 
-Apply flat soldier bonuses before the tier multiplier, then percentage bonuses. Round only the final hit to the nearest whole point. Drummer auras never stack with one another. Warden healing is capped at 100 HP and **one heal per defeated guard across the army**. Higher tiers multiply damage, not buff strength or healing. Assist credit means the Warden hit that guard before its defeat.
+Apply flat soldier bonuses before the tier multiplier, then percentage bonuses. Round only the final hit to the nearest whole point. Carry any rounding difference on boosted strikes to the next boosted hit against the same target. Drummer auras never stack with one another. Warden healing is capped at 100 HP and **one heal per defeated guard across the army**. Higher tiers multiply damage, not buff strength or healing. Assist credit means the Warden hit that guard before its defeat.
 
 **Five visual tiers:** I bare iron, II brass trim, III blue furnace, IV winged crest, V a violet crown and a distinctive entrance chord. Keep the numeral visible on the grid. Preserve the character’s silhouette and change gear accents so players can still recognize the role.
 
@@ -226,13 +226,13 @@ Roll four different boosts when the run begins and on entry to each new layer. D
 ### Landscape layout · schematic
 
 ```text
- KOUROSH  85/100       01:22 LEFT      07/10  ENGINE ROOM  62%
-                                          MIA  [ ! ! ! · · · ]
+ KOUROSH  85/100  80 souls    01:22     07/10  ENGINE ROOM  62%
+ Active bonuses           Trade receipt      MIA  [ ! ! ! · · · ]
        ( E ) <----------- runners <-------------- violet gate
   Kourosh    troops >>>     bridge     <<< guards     castle
  ────────────────────────────────────────────────────────────
-    Q   W       4×4        5 recruits    Soul bank     4 boosts
-      E   R     barracks    I  II  III    80 souls      in shop
+    Q   W       4×4        5 recruits                  4 boosts
+      E   R     barracks    I  II  III                  in shop
 ```
 
 ### Two input layouts
@@ -276,7 +276,7 @@ Use shaped right-to-left Persian text and mirrored menu alignment. Preserve batt
 | Q / deflect | Rising chime and heavy impact. | Cyan shockwave and a short camera kick. |
 | E | A pitched pluck and a cyan ribbon into the wallet. | Ring contracts. No shake. |
 | W / merge | Vocal growl and steam; a rising three-note chord on merge. | One short push on W. |
-| R / breach | Low drum impact, ember trails and window fragments. | Four-pixel pulses; eight pixels on a breach, 160 ms maximum. |
+| R / meteor | Stereo air rush followed by a sharp crack, deep boom and scattered debris. A flame trail ends in a flash, expanding shockwave and smoke. | A directional camera kick settles over 310 ms of song time. The HUD stays still. Reduced motion disables the kick. |
 
 Numbers assume 1080p. Shake only scenery, cap overlapping impulses and offer zero shake and reduced flashes. Favor the music pulse over repeated soldier hits. Limit simultaneous hit sounds, duck effects under the E cue, and provide separate music, effects and voice controls.
 

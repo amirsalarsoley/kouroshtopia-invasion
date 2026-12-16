@@ -14,6 +14,7 @@ const Siege = (() => {
       this.souls = 0;
       this.layer = 1;
       this.wall = walls[0];
+      this.remainder = 0;
       this.entered = 0;
       this.panels = 0;
       this.ready = { w: 0, r: 0 };
@@ -40,7 +41,25 @@ const Siege = (() => {
       return walls[this.layer - 1];
     }
     get value() {
-      return this.layer + 3 + Number(this.wall <= this.maxWall / 2);
+      const bonus = this.owned.has(5) && this.extra % 4 === 3 ? 3 : 0;
+      return this.layer + 3 + Number(this.wall <= this.maxWall / 2) + bonus;
+    }
+    // The HUD previews the exact same modifiers used by strikes and casts.
+    get marchBeats() {
+      return this.owned.has(2) ? 3 : 4;
+    }
+    get deflectPercent() {
+      return (this.owned.has(4) ? 16 : 8) * (this.encore ? 3 : 1);
+    }
+    get rageBeats() {
+      return this.owned.has(6) ? 16 : 12;
+    }
+    get meteorCount() {
+      return this.owned.has(7) ? 5 : 4;
+    }
+    armyMultiplier(vsGuard) {
+      const permanent = this.owned.has(vsGuard ? 1 : 0) ? (vsGuard ? 1.25 : 1.1) : 1;
+      return permanent * (this.road > this.b ? 1.15 : 1);
     }
     get unlocked() {
       return this.layer >= 7 ? 2 : this.layer >= 4 ? 1 : 0;
@@ -77,8 +96,7 @@ const Siege = (() => {
       if (id === 3) this.hp = Math.min(100, this.hp + 20);
       else if (id === 8) this.road = this.b + 16;
       else if (id === 9) {
-        this.ready.w -= 8;
-        this.ready.r -= 8;
+        for (const key of ['w', 'r']) this.ready[key] = Math.max(this.b, this.ready[key] - 8);
       } else if (id === 10) this.encore = true;
       else this.owned.add(id);
       this.emit('boost', id);
@@ -127,8 +145,7 @@ const Siege = (() => {
         this.emit('deflect', this.warning - this.b);
         this.warning = 0;
         this.panels = 0;
-        const reflected = this.maxWall * (this.owned.has(4) ? 0.16 : 0.08);
-        this.damage(reflected * (this.encore ? 3 : 1));
+        this.damage((this.maxWall * this.deflectPercent) / 100);
         this.encore = false;
         return true;
       }
@@ -137,11 +154,15 @@ const Siege = (() => {
       this.souls -= cost[key];
       this.ready[key] = this.b + cooldown[key];
       if (key === 'w') {
-        this.rage = this.b + (this.owned.has(6) ? 16 : 12);
+        this.rage = this.b + this.rageBeats;
         this.emit('rage');
       } else {
-        for (let i = 0; i < (this.owned.has(7) ? 5 : 4); i++)
-          this.rain.push({ at: this.b + i, layer: this.layer });
+        // Launch and landing are separate song-clock events. A pause or a
+        // deflection slowdown during flight must also hold back the damage.
+        for (let i = 0; i < this.meteorCount; i++) {
+          const at = this.b + i;
+          this.rain.push({ at, index: i }, { at: at + Rules.meteorFlight, index: i, layer: this.layer });
+        }
         this.meteors();
       }
       return true;
@@ -149,8 +170,12 @@ const Siege = (() => {
     /** A meteor may hit reinforcements after a breach, but cannot damage a new gate. */
     meteors() {
       while (this.rain.length && this.rain[0].at <= this.b && !this.outcome) {
-        const { layer } = this.rain.shift();
-        this.emit('meteor', layer);
+        const { at, index, layer } = this.rain.shift();
+        if (layer == null) {
+          this.emit('meteorLaunch', index, at);
+          continue;
+        }
+        this.emit('meteorImpact', index, at);
         for (const g of [...this.guards]) this.hitGuard(g, 20);
         if (layer === this.layer) this.damage(this.maxWall * 0.06);
       }
@@ -167,7 +192,8 @@ const Siege = (() => {
       const perfect = error <= 60;
       if (perfect) this.perfect++;
       else this.good++;
-      const pay = this.value + (this.owned.has(5) && ++this.extra % 4 === 0 ? 3 : 0);
+      const pay = this.value;
+      if (this.owned.has(5)) this.extra++;
       this.souls += pay;
       this.emit('catch', perfect, pay);
     }
@@ -187,6 +213,7 @@ const Siege = (() => {
       this.entered = this.b;
       this.layer++;
       this.wall = this.maxWall;
+      this.remainder = 0;
       this.panels = this.layer === 3 ? 3 : this.layer === 8 ? 6 : 0;
       this.special = false;
       if (this.layer === 9) this.guard();
@@ -221,6 +248,15 @@ const Siege = (() => {
       this.emit('hurt', amount, cause);
       if (!this.hp) this.finish(cause);
     }
+    /** Carry the rounding difference to the next boosted strike on this
+     * target. Otherwise +10% on a 4-point hit is lost on every strike. */
+    boostedHit(target, power, multiplier) {
+      if (multiplier === 1) return power;
+      const total = power * multiplier + (target.remainder ?? 0);
+      const hit = Math.round(total);
+      target.remainder = total - hit;
+      return hit;
+    }
     strike(t) {
       const vsGuard = this.guards.length > 0;
       let power = [5, 4, 4, 3, 4][t.type];
@@ -229,16 +265,15 @@ const Siege = (() => {
       if (vsGuard && t.type === 2) power *= 2;
       power *= powers[t.tier];
       if (t.support) power *= 1.25;
-      if (this.road > this.b) power *= 1.15;
-      if (this.owned.has(vsGuard ? 1 : 0)) power *= vsGuard ? 1.25 : 1.1;
+      const multiplier = this.armyMultiplier(vsGuard);
       if (!vsGuard && this.layer === 7 && this.b - this.entered < 8) power *= 1.25;
       t.last = this.b;
       this.emit('strike', t, this.guards[0]);
       if (vsGuard) {
         const targets = t.type === 2 ? [...this.guards] : [this.guards[0]];
-        for (const g of targets) this.hitGuard(g, power, t.type === 4);
+        for (const g of targets) this.hitGuard(g, this.boostedHit(g, power, multiplier), t.type === 4);
       } else if (this.panels) this.panels--;
-      else this.damage(power);
+      else this.damage(this.boostedHit(this, power, multiplier));
     }
     beat(n) {
       // Finish between bursts so the player never needs two fast catches during a parry.
@@ -270,7 +305,7 @@ const Siege = (() => {
         const drummer = row.some((u) => u?.type === 3);
         row.forEach((u, col) => {
           if (!u) return;
-          const at = n + (this.owned.has(2) ? 3 : 4);
+          const at = n + this.marchBeats;
           this.troops.push({
             ...u,
             col,

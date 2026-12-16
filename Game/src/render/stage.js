@@ -30,7 +30,7 @@ const Stage = (() => {
       this.dust = [];
       this.force = 0;
       this.time = 0;
-      this.recoil = 0;
+      this.meteorHit = -100;
     }
     effect(kind, life, props = {}) {
       this.effects.push({ kind, birth: this.time, life, ...props });
@@ -191,15 +191,16 @@ const Stage = (() => {
           line(c, x, y, x + (f.x - f.tx) * 0.15, y + (f.y - f.ty) * 0.15, f.color, 3);
           glow(c, x, y, 17, f.color, 0.86);
         } else if (f.kind === 'meteor') {
-          const x = f.x + (1 - p) * 287,
-            y = 552 * p;
-          line(c, x, y, x + 147, y - 309, '#ff6435a0', 31);
-          line(c, x, y, x + 90, y - 178, '#ffe692ca', 14);
-          glow(c, x, y, 108, '#ff7b22', 0.9);
-          sprite(c, 'r', x, y + 33, 67, 67);
+          Meteors.fly(c, f.index, p);
+        } else if (f.kind === 'explosion') {
+          Meteors.explode(c, f, p);
         } else if (f.kind === 'soul') {
-          const x = 388 + 789 * p,
-            y = 314 + 376 * p - 116 * Math.sin(Math.PI * p);
+          // The wallet sits beside Kourosh's health in screen space.
+          const zoom = this.close ? 1.12 : 1;
+          const walletX = 672 + (375 - 672) / zoom;
+          const walletY = 529 + (50 - 529) / zoom;
+          const x = 388 + (walletX - 388) * p + 54 * Math.sin(Math.PI * p),
+            y = 314 + (walletY - 314) * p;
           glow(ui, x, y, 33, cyan, 0.95);
           ring(ui, x, y, 7, cyan, 4);
         } else if (f.kind === 'shock') {
@@ -222,8 +223,10 @@ const Stage = (() => {
       ui.clearRect(0, 0, 1344, 756);
       const shake = low ? 0 : this.force;
       this.force *= 0.76;
+      // Keep the timing ring and buttons stationary. Only the scenery recoils.
+      const kick = low ? '' : Meteors.recoil(this.time - this.meteorHit);
       $('camera').style.transform =
-        `translate(${(Math.random() - 0.5) * shake}px,${(Math.random() - 0.5) * shake}px) scale(1.012)`;
+        `${kick} translate(${(Math.random() - 0.5) * shake}px,${(Math.random() - 0.5) * shake}px) scale(1.012)`;
       $('city').style.transform =
         `translateZ(-18cqw) translateX(${low ? 0 : Math.sin(0.17 * b) * 0.75}cqw) scale(1.23)`;
       flywheel(348, 693, 54, low ? 0 : b * 0.11);

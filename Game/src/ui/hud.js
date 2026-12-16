@@ -44,7 +44,7 @@ function createHud(app) {
     $('health').textContent = state.game.hp + ' / 100';
     $('hpFill').style.width = state.game.hp + '%';
     $('wallFill').style.width = (100 * state.game.wall) / state.game.maxWall + '%';
-    $('layer').textContent = `${String(state.game.layer).padStart(2, '0')} / 10`;
+    $('layer').textContent = `${String(state.game.layer).padStart(2, '0')} / 10   ·   ${state.game.wall} / ${state.game.maxWall} HP`;
     $('fort').textContent =
       tr(...forts[state.game.layer - 1]) +
       ' · ' +
@@ -69,6 +69,7 @@ function createHud(app) {
     $('drawer').hidden = !state.menuOpen;
     $('drawerBtn').setAttribute('aria-expanded', state.menuOpen);
     app.shop.paintShop();
+    app.shop.paintStats();
     if (state.menuOpen) app.shop.drawerContents();
     updateTime();
   }
@@ -77,6 +78,8 @@ function createHud(app) {
     const clock = `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
     if ($('clock').textContent !== clock) $('clock').textContent = clock;
     if (state.game.b >= state.noticeUntil && $('notice').textContent) $('notice').textContent = '';
+    if (!$('receipt').hidden && state.game.b >= state.receiptUntil) $('receipt').hidden = true;
+    if (state.game.road > 0) app.shop.updateRoad();
     if (state.game.b >= state.voiceUntil && $('subtitle').textContent) $('subtitle').textContent = '';
     $('warn').hidden = !state.game.warning;
     tempo(state.game.slow);

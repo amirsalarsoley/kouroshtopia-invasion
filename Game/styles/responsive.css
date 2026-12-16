@@ -1,5 +1,6 @@
 /* RTL labels and touch targets. Keep the battle direction fixed in both languages. */
 html[lang='fa'] #selection,
+html[lang='fa'] #receipt,
 html[lang='fa'] #offers,
 html[lang='fa'] #subtitle,
 html[lang='fa'] #notice {
@@ -49,8 +50,19 @@ html[lang='fa'] #offers em {
   .skill kbd {
     font-size: 1.52cqw;
   }
+  #playerStats {
+    font-size: 1.39cqw;
+  }
+  #playerStats div:not(:empty) {
+    gap: 0.68cqw;
+  }
+  #receipt {
+    top: 11.8%;
+    font-size: 1.46cqw;
+    line-height: 1.17;
+  }
   #wallet {
-    right: 10.8%;
+    font-size: 2cqw;
   }
   #tierPick {
     left: 64%;

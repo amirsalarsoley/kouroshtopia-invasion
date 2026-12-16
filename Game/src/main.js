@@ -33,6 +33,7 @@ const app = (() => {
     tier: 0,
     menuOpen: false,
     noticeUntil: 0,
+    receiptUntil: 0,
     voiceUntil: 0,
   };
   const context = { $, opt, state, song: $('song'), scene: new Stage() };

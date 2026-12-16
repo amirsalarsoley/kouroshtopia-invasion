@@ -5,7 +5,42 @@ const { runInNewContext } = require('node:vm');
 const source = ['rules', 'market', 'siege']
   .map((file) => readFileSync(require.resolve(`../Game/src/core/${file}.js`), 'utf8'))
   .join('\n');
-const { Siege, chart, prices, END } = runInNewContext(`${source}\n;({Siege,...Rules})`);
+const { Siege, chart, prices, END, meteorFlight } = runInNewContext(`${source}\n;({Siege,...Rules})`);
+
+test('R hits only at landing, once per meteor, including across skipped frames', () => {
+  const events = [];
+  const g = new Siege((name) => {
+    if (name.startsWith('meteor')) events.push(name);
+  });
+  g.advance(0.25);
+  g.souls = 96;
+  g.guard();
+  assert.ok(g.cast('r'));
+  g.advance(0.25 + meteorFlight - 0.001);
+  assert.deepEqual(events, ['meteorLaunch']);
+  assert.equal(g.wall, g.maxWall);
+  assert.equal(g.guards.length, 1);
+  g.advance(0.25 + meteorFlight);
+  assert.equal(g.guards.length, 0);
+  assert.equal(g.wall, g.maxWall - 5);
+  g.advance(6);
+  assert.deepEqual(events, Array(4).fill(['meteorLaunch', 'meteorImpact']).flat());
+  assert.equal(g.wall, g.maxWall - 20);
+});
+
+test('Red Comet lands a fifth hit on reinforcements but spares the next gate', () => {
+  const g = new Siege();
+  g.owned.add(7);
+  g.souls = 96;
+  g.cast('r');
+  g.damage(g.wall);
+  g.advance(4);
+  g.guard();
+  g.advance(5);
+  assert.equal(g.guards.length, 0);
+  assert.equal(g.layer, 2);
+  assert.equal(g.wall, g.maxWall);
+});
 
 test('Q never attacks outside the cyan window and can only deflect once', () => {
   const g = new Siege();
@@ -71,6 +106,59 @@ test('persistent boosts sell once across breaches; consumed healing cannot be so
   assert.ok(g.sell(0));
   assert.equal(g.sell(0), false);
   assert.equal(g.souls, 36);
+});
+
+test('small army bonuses accumulate on the target and stop on sale or expiry', () => {
+  const g = new Siege();
+  g.shop = [0, 8];
+  g.souls = 100;
+  const recruit = { type: 4, tier: 0 };
+  g.buy(0);
+  for (let i = 0; i < 5; i++) g.strike(recruit);
+  assert.equal(g.maxWall - g.wall, 22);
+  g.sell(0);
+  g.strike(recruit);
+  assert.equal(g.maxWall - g.wall, 26);
+  g.buy(8);
+  g.strike(recruit);
+  assert.equal(g.maxWall - g.wall, 31);
+  g.advance(16);
+  g.strike(recruit);
+  assert.equal(g.maxWall - g.wall, 35);
+});
+
+test('Glass Pick previews the bonus, pays it on catch four and resets after sale', () => {
+  const g = new Siege();
+  g.shop = [5];
+  g.souls = 52;
+  g.buy(5);
+  for (const beat of chart.slice(0, 3)) g.catchNote(beat, 150);
+  assert.equal(g.value, 7);
+  assert.equal(g.souls, 12);
+  g.catchNote(chart[3], 150);
+  assert.equal(g.souls, 19);
+  assert.equal(g.value, 4);
+  for (const beat of chart.slice(4, 7)) g.catchNote(beat, 150);
+  g.sell(5);
+  assert.equal(g.value, 4);
+});
+
+test('ability previews agree with the next cast and Soundcheck only reduces remaining cooldowns', () => {
+  const g = new Siege();
+  g.shop = [6, 7, 9];
+  g.souls = 400;
+  assert.equal(g.buy(9), false);
+  g.buy(6);
+  g.buy(7);
+  g.cast('w');
+  assert.equal(g.rage, 16);
+  assert.equal(g.rageBeats, 16);
+  g.advance(30);
+  g.cast('r');
+  assert.equal(g.rain.filter((e) => e.layer).length, g.meteorCount);
+  g.buy(9);
+  assert.equal(g.ready.w - g.b, 0);
+  assert.equal(g.ready.r - g.b, 56);
 });
 
 test('selling a merged soldier refunds half the total invested only once', () => {

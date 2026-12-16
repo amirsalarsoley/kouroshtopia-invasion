@@ -253,18 +253,83 @@
   color: #bbfaff !important;
 }
 #wallet {
-  right: 11.6%;
-  bottom: 3.5%;
+  top: 2.15cqw;
+  left: 26.55%;
+  height: 3.2cqw;
   display: flex;
   align-items: center;
   color: var(--teal);
-  font-size: 2.5cqw;
-  text-shadow: 0 0 0.8cqw #2bb0c5;
+  font-size: 2.25cqw;
+  text-shadow: 0 0.14cqw 0.24cqw #000, 0 0 0.8cqw #2bb0c5;
+  pointer-events: none;
 }
 #wallet img {
   width: 2.6cqw;
   border-radius: 50%;
   margin-right: 0.3cqw;
+}
+#playerStats {
+  top: 7.95cqw;
+  left: 1.6%;
+  display: grid;
+  justify-items: start;
+  gap: 0.23cqw;
+  pointer-events: none;
+  font-size: 1.28cqw;
+  line-height: 1.3;
+}
+#playerStats div:not(:empty) {
+  display: flex;
+  gap: 0.92cqw;
+  padding: 0.24cqw 0.68cqw;
+  background: #120e1be6;
+  border-left: 0.16cqw solid var(--brass);
+  border-radius: 0 0.3cqw 0.3cqw 0;
+}
+#playerStats b {
+  color: #fff6de;
+  unicode-bidi: isolate;
+}
+#receipt {
+  top: 10.6%;
+  left: 50%;
+  transform: translateX(-50%);
+  min-width: 22cqw;
+  text-align: center;
+  padding: 0.36cqw 1.1cqw;
+  background: linear-gradient(110deg, #291e29fa, #110e19fa);
+  box-shadow: 0 0.18cqw 0.7cqw #0b0816ab;
+  border: 1px solid var(--tone);
+  border-radius: 0.44cqw;
+  line-height: 1.28;
+  pointer-events: none;
+  white-space: nowrap;
+}
+#tradeTitle {
+  color: var(--tone);
+}
+#tradePrice:not(:empty) {
+  display: inline-flex;
+  gap: 0.22cqw;
+  align-items: center;
+  margin-inline-start: 0.6cqw;
+  color: var(--teal);
+}
+#tradePrice:not(:empty)::after,
+.item:not(:disabled) em::before {
+  content: '';
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  background: center / contain no-repeat url(../art/e.png);
+  border-radius: 50%;
+  vertical-align: -0.16em;
+}
+#stage:not(.slow) #receipt:not([hidden]) ~ #warn {
+  top: 20.8%;
+}
+#stage:not(.slow) #receipt:not([hidden]) ~ #warn:not([hidden]) ~ #subtitle {
+  visibility: hidden;
 }
 .armyView #ringTap {
   left: 20.5%;

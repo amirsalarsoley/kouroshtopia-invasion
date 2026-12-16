@@ -139,6 +139,19 @@ html[lang='fa'] #drawerBtn {
   border: 1px solid #937344;
   border-radius: 0.54cqw;
 }
+#quickShop::before {
+  content: 'SHOP';
+  color: var(--gold);
+  text-align: center;
+  font-size: 1.22cqw;
+  line-height: 1;
+  letter-spacing: 0.08em;
+}
+html[lang='fa'] #quickShop::before {
+  content: 'فروشگاه';
+  letter-spacing: normal;
+  line-height: 1.2;
+}
 .item {
   background: radial-gradient(
     circle at 42% 10%,
@@ -222,6 +235,15 @@ html[lang='fa'] #drawerBtn {
   pointer-events: none;
   z-index: 4;
   font-size: 1.31cqw;
+}
+#receipt:not([hidden]) ~ #tooltip {
+  top: auto;
+  bottom: 1.2%;
+  right: 10%;
+  max-width: 14cqw;
+  padding: 0.28cqw 0.45cqw;
+  font-size: 1.12cqw;
+  line-height: 1.18;
 }
 #drawer {
   right: 8.3%;

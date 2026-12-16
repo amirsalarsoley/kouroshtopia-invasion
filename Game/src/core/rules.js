@@ -14,6 +14,8 @@ const Rules = (() => {
   };
   const cost = { w: 36, r: 96 };
   const cooldown = { w: 32, r: 64 };
+  // One launch per beat. Flight time also drives the animation and incoming whistle.
+  const meteorFlight = 0.84;
   // Even beats plus seven double-time passages. Each target is judged exactly once.
   const chart = Array.from({ length: 158 }, (_, i) => 4 + i * 2);
   for (const start of [32, 64, 160, 192, 256, 288, 304]) {
@@ -40,5 +42,5 @@ const Rules = (() => {
     [20, 'Encore', 'Triple next deflect damage', 'اجرای دوباره', 'آسیب دفع بعدی سه برابر'],
   ];
 
-  return { BPM, END, chart, prices, tiers, walls, powers, boosts, feedback, cost, cooldown };
+  return { BPM, END, chart, prices, tiers, walls, powers, boosts, feedback, cost, cooldown, meteorFlight };
 })();

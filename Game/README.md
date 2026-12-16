@@ -1,4 +1,4 @@
-# Kouroshtopia: Invasion · playable build 0.2.3
+# Kouroshtopia: Invasion · playable build 0.2.4
 
 Extract the folder and open **index.html** in Chrome or Edge. There is no install or build step. To play on a phone, serve this folder on a static web host, open its URL and turn the screen to landscape. For local testing on a trusted Wi-Fi network, run `python -m http.server 8137` from this folder and visit `http://<your-computer-LAN-IP>:8137/` on the phone. Stop the server with Ctrl+C.
 
@@ -11,7 +11,7 @@ Take all ten layers before the music ends. Guards that get past the army cost 15
 | E | Guitar ring or cyan soul | Catch the runner as the rings meet. Perfect and Good give the same souls. |
 | Q | Shield or slow-motion prompt | When Mia attacks, wait for **DEFLECT NOW** and press once. A successful deflection prevents 20 damage and returns 8% of the wall's maximum HP as damage. |
 | W | Scream | Spend 36 souls to double attack speed. |
-| R | Meteor | Spend 96 souls on a meteor shower. |
+| R | Meteor | Spend 96 souls to launch four meteors from the upper left. Each explodes at the gate after 0.84 beat. Red Comet adds a fifth. |
 | 1–5 | Recruit portraits | Buy a barracks. Three of the same type and tier merge automatically. |
 | B | Shop | Open the grid and boost shop without pausing. |
 | V | View button | Switch between the default close army view and wide duel view. |
@@ -20,6 +20,8 @@ Take all ten layers before the music ends. Guards that get past the army cost 15
 Start with three catches and buy a Piston Punk. Each row sends a wave every eight seconds, staggered by two seconds. Tap an empty cell to choose a position or let the game place it. In the barracks, click a soldier once to inspect it. **Double-click or double-tap the soldier to sell immediately** for half the souls invested, including merged recruits. The four boost offers refresh after each breach. Tiers II and III become available to buy at layers 4 and 7.
 
 **Left-click or tap once to buy** recruits and boosts. The right-hand bar lights up for affordable items. Hover to inspect. Click an equipped boost marked Sell to recover half its price. Open B to see owned boosts from earlier layers. Instant and temporary bonuses are consumed on purchase. Gold means army, pink means health, and ability cards name the affected key.
+
+**Read the HUD:** Kourosh’s HP, souls and current bonuses are on the left. Open the shop to see all values, including baseline stats. Wall and guard damage are percentages of normal soldier damage. March and W show beats; Q shows the share of wall HP reflected, E the next catch reward, and R the meteor count. Glass Pick tracks successful catches toward its next bonus. The purple bar on the right shows the castle layer and its remaining HP. The numbers beside soul icons on shop cards are prices or refunds. Each trade shows a receipt under the clock for four beats.
 
 Slow motion affects the track and battle together. The first warning begins at 0:32 of song time. Q is only active while the prompt is cyan. Echo Shield doubles reflected damage. Encore triples the next successful deflection, even if you miss an earlier one.
 

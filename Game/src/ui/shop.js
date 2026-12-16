@@ -3,7 +3,7 @@
 function createShop(app) {
   const { state, opt, scene, $ } = app;
   const { tr, names, roles } = app.text;
-  const { boosts, tiers } = Rules;
+  const { boosts, tiers, prices } = Rules;
   const { gold, cyan, violet, troopX } = CanvasKit;
   // One target table powers both the purchase animation and the category labels.
   const targets = ['army', 'army', 'army', 'hp', 'q', 'e', 'w', 'r', 'army', 'wr', 'q'];
@@ -55,7 +55,86 @@ function createShop(app) {
       for (const key of type) flash(document.querySelector(`.skill[data-key="${key}"]`));
       if (type === 'e') light(388, 314);
     }
-    app.hud.notice(`+ ${boosts[id][opt.fa ? 3 : 1]}`, 2);
+  }
+  const beats = (n) => tr(`${n} beats`, `${n} ضرب`);
+  const percent = (factor) => `${Math.round(factor * 10000) / 100}%`;
+  // Draw base values in the drawer and only active modifiers in combat.
+  let roadLeft = 0;
+  let lastStats = '';
+  function updateRoad() {
+    const g = state.game;
+    if (roadLeft !== Math.max(0, Math.ceil(g.road - g.b))) paintStats();
+  }
+  function paintStats() {
+    const g = state.game;
+    roadLeft = Math.max(0, Math.ceil(g.road - g.b));
+    const stat = (id, label, value, active = g.owned.has(id)) => {
+      if (!state.menuOpen && !active) return '';
+      const color = active ? tags[targets[id]][0] : '#dfd4ca';
+      return `<span style="color:${color}" data-stat="${id}">${label} <b dir="ltr">${value}</b></span>`;
+    };
+    const army =
+      stat(0, tr('Wall DMG', 'آسیب دیوار'), percent(g.armyMultiplier(false)), g.owned.has(0) || roadLeft) +
+      stat(1, tr('Guard DMG', 'آسیب نگهبان'), percent(g.armyMultiplier(true)), g.owned.has(1) || roadLeft) +
+      stat(2, tr('March', 'حرکت'), beats(g.marchBeats));
+    const skills =
+      stat(4, 'Q', `${g.deflectPercent}%`, g.owned.has(4) || g.encore) +
+      stat(6, 'W', beats(g.rageBeats)) +
+      stat(5, 'E', `+${g.value}${g.owned.has(5) ? ` · ${g.extra % 4}/4` : ''}`) +
+      stat(7, 'R', `×${g.meteorCount}`) +
+      (roadLeft ? stat(8, '♪', roadLeft, true) : '');
+    const html = `<div>${army}</div><div>${skills}</div>`;
+    if (lastStats !== html) {
+      lastStats = html;
+      $('playerStats').innerHTML = html;
+    }
+  }
+  /** Receipts survive dialogue, hints, HUD refreshes and the shop closing. */
+  function receipt(title, amount, detail, color = gold) {
+    const el = $('receipt');
+    el.hidden = false;
+    el.style.setProperty('--tone', color);
+    $('tradeTitle').textContent = title;
+    $('tradePrice').textContent = amount ? `${amount > 0 ? '+' : '−'}${Math.abs(amount)}` : '';
+    $('tradeDetail').textContent = detail;
+    state.receiptUntil = state.game.b + 4;
+    if (!opt.low) {
+      el.animate([{ filter: 'brightness(1.8)' }, { filter: 'none' }], 500);
+      if (amount) $('wallet').animate([{ scale: 1.12 }, { scale: 1 }], 450);
+    }
+  }
+  function recruitReceipt(unit, action, refund) {
+    const name = `${tr(...names[unit.type])} ${tiers[unit.tier]}`;
+    const count = state.game.cells.filter(Boolean).length;
+    receipt(`${action} · ${name}`, refund ?? -prices[state.tier], `${tr('Barracks', 'سربازخانه')} · ${count}/16`);
+  }
+  // Sample before and after the transaction, so capped heals, stacked
+  // modifiers and partially elapsed cooldowns show their real values.
+  function effectValue(id) {
+    const g = state.game;
+    const cd = (key) => Math.max(0, Math.ceil(g.ready[key] - g.b));
+    switch (id) {
+      case 0:
+      case 1:
+        return percent(g.armyMultiplier(id === 1));
+      case 2: return beats(g.marchBeats);
+      case 3: return `${g.hp} HP`;
+      case 4:
+      case 10: return `${g.deflectPercent}%`;
+      case 5: return g.owned.has(5) ? '+3' : '+0';
+      case 6: return beats(g.rageBeats);
+      case 7: return `×${g.meteorCount}`;
+      case 8: return beats(Math.max(0, Math.ceil(g.road - g.b)));
+      case 9: return `W ${cd('w')} / R ${cd('r')}`;
+    }
+  }
+  function effectLabel(id) {
+    return [
+      tr('Wall damage', 'آسیب دیوار'), tr('Guard damage', 'آسیب نگهبان'),
+      tr('Next march', 'حرکت بعدی'), tr('Health', 'سلامتی'), tr('Next Q', 'دفع بعدی'),
+      tr('Every 4th catch', 'هر چهار شکار'), tr('Next W', 'خشم بعدی'), tr('Next R', 'شهاب بعدی'),
+      tr('+15% damage', '۱۵٪ آسیب بیشتر'), tr('Cooldown beats', 'ضرب تا شارژ'), tr('Next Q', 'دفع بعدی'),
+    ][id];
   }
   function offerButton(id, small = false, stash = false) {
     const [price, en, desc, fa, descFa] = boosts[id],
@@ -67,21 +146,29 @@ function createShop(app) {
     return `<button class="item ${state.game.canBuy(id) ? 'available' : owned ? 'equipped' : 'expensive'}"
     style="--tone:${color}" data-offer="${id}" aria-label="${title}" ${used ? 'disabled' : ''}>
     <svg viewBox="0 0 24 24"><path d="${glyphs[id]}"/></svg>
-    <em>${cost}</em><span>${owned ? tr('Sell', 'فروش') : tr(label, local)}</span>
+    <em dir="ltr">${cost}</em><span>${owned ? tr('Sell', 'فروش') : used ? tr('Used', 'مصرف شد') : tr(label, local)}</span>
     ${small ? '' : `<b>${tr(en, fa)}</b><small>${tr(desc, descFa)}</small>`}
     ${stash ? `<b>${tr(en, fa)}</b>` : ''}</button>`;
   }
   /** Both mouse and touch activate the action shown on the card immediately. */
   function trade(id) {
     lastPick = null;
-    if (state.game.owned.has(id)) state.game.sell(id);
-    else if (!state.game.buy(id)) {
-      app.hud.notice(
-        state.game.souls < boosts[id][0]
-          ? tr('Not enough souls', 'روح کافی نیست')
-          : tr('No effect right now', 'الان اثری ندارد'),
-        1.5,
-      );
+    const g = state.game;
+    const [price, en, , fa] = boosts[id];
+    const selling = g.owned.has(id);
+    const before = effectValue(id);
+    const balance = g.souls;
+    if (selling ? g.sell(id) : g.buy(id)) {
+      const action = selling ? tr('Sold', 'فروخته شد') : tr('Bought', 'خرید شد');
+      const values = `\u2066${before} → ${effectValue(id)}\u2069`;
+      receipt(`${action} · ${tr(en, fa)}`, g.souls - balance, `${effectLabel(id)}  ${values}`, tags[targets[id]][0]);
+    } else {
+      let reason = tr('Offer expired', 'پیشنهاد منقضی شد');
+      if (g.souls < price) reason = tr(`Need ${price - g.souls} more souls`, `${price - g.souls} روح دیگر نیاز داری`);
+      else if (id === 3) reason = tr('Health is full', 'جان کامل است');
+      else if (id === 9) reason = tr('W and R are ready', 'هر دو توانایی آماده‌اند');
+      else if (id === 10) reason = tr('Encore already active', 'اجرای دوباره فعال است');
+      receipt(tr(en, fa), 0, reason, '#ffad9a');
     }
     $('tooltip').hidden = true;
     app.hud.refresh();
@@ -147,5 +234,7 @@ function createShop(app) {
         : `${sellHint} · ${tr('Triples merge', 'سه سرباز یکسان ترکیب می‌شوند')}`;
   }
 
-  return { splash, paintShop, drawerContents, trade, selectCell };
+  return {
+    splash, paintShop, paintStats, updateRoad, drawerContents, trade, selectCell, recruitReceipt,
+  };
 }
