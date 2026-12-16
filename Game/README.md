@@ -1,4 +1,4 @@
-# Kouroshtopia: Invasion · playable build 0.2.2
+# Kouroshtopia: Invasion · playable build 0.2.3
 
 Extract the folder and open **index.html** in Chrome or Edge. There is no install or build step. To play on a phone, serve this folder on a static web host, open its URL and turn the screen to landscape. For local testing on a trusted Wi-Fi network, run `python -m http.server 8137` from this folder and visit `http://<your-computer-LAN-IP>:8137/` on the phone. Stop the server with Ctrl+C.
 
@@ -17,9 +17,9 @@ Take all ten layers before the music ends. Guards that get past the army cost 15
 | V | View button | Switch between the default close army view and wide duel view. |
 | Esc | Pause button | Pause the song, review the controls or change settings. |
 
-Start with three catches and buy a Piston Punk. Each row sends a wave every eight seconds, staggered by two seconds. Tap an empty cell to choose a position or let the game place it. Select an occupied cell to inspect or sell it. The four boost offers refresh after each breach. Tiers II and III become available to buy at layers 4 and 7.
+Start with three catches and buy a Piston Punk. Each row sends a wave every eight seconds, staggered by two seconds. Tap an empty cell to choose a position or let the game place it. In the barracks, click a soldier once to inspect it. **Double-click or double-tap the soldier to sell immediately** for half the souls invested, including merged recruits. The four boost offers refresh after each breach. Tiers II and III become available to buy at layers 4 and 7.
 
-The right-hand bar lights up for affordable items. Hover to inspect, **right-click to buy** and **left-click to sell** an equipped, permanent boost for half price. Open B to see owned boosts from earlier layers. Tap a card on touch screens to perform its displayed action. Instant and temporary bonuses are consumed on purchase. Gold means army, pink means health, and ability cards name the affected key.
+**Left-click or tap once to buy** recruits and boosts. The right-hand bar lights up for affordable items. Hover to inspect. Click an equipped boost marked Sell to recover half its price. Open B to see owned boosts from earlier layers. Instant and temporary bonuses are consumed on purchase. Gold means army, pink means health, and ability cards name the affected key.
 
 Slow motion affects the track and battle together. The first warning begins at 0:32 of song time. Q is only active while the prompt is cyan. Echo Shield doubles reflected damage. Encore triples the next successful deflection, even if you miss an earlier one.
 

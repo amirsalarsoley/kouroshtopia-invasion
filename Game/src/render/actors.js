@@ -25,72 +25,6 @@ const Actors = (() => {
   function age(scene, action, duration) {
     return clamp(1 - (scene.time - (scene[action] ?? -100)) / duration);
   }
-  /** Stretch a strip of the original tattoo between two joint centres.
-   * Local +X runs down the limb, so the texture turns with the arm. */
-  function tattoo(x, y, angle, length, radius, forearm = false) {
-    const c = world;
-    c.save();
-    c.translate(x, y);
-    c.rotate(angle);
-    c.lineCap = 'round';
-    // Start the forearm outline past the elbow. Its rounded ink cap would
-    // otherwise draw a dark seam straight through the upper arm.
-    line(c, forearm ? radius : 0, 0, length, 0, '#1a1017', radius * 2 + 3);
-    line(c, 0, 0, length, 0, '#84523f', radius * 2);
-    c.beginPath();
-    c.roundRect(-radius, -radius, length + radius * 2, radius * 2, radius);
-    c.clip();
-    c.scale((length + radius) / 43, radius / 10);
-    c.rotate(-0.66);
-    c.translate(-86, -137);
-    part(rigs.frontman, 2);
-    c.restore();
-  }
-
-  function raisedArm(raise, b) {
-    // Swing out and up on an arc. Linear wrist interpolation used to fold
-    // the forearm into the elbow halfway through the gesture.
-    const angle = 0.66 + 3.88 * raise;
-    // Bend forward towards the viewer during the sweep to keep the fingers
-    // inside the close camera's left edge.
-    const sweep = Math.max(0, -Math.cos(angle)) ** 4;
-    const elbowX = 87 - 43 * raise - 19 * Math.sin(raise * Math.PI) + 37 * sweep,
-      elbowY = 138 - 62 * raise + 30 * sweep;
-    const length = 61 + raise * (9 + 3 * Math.cos(b * Math.PI));
-    tattoo(96, 109, Math.atan2(elbowY - 109, elbowX - 96), Math.hypot(elbowX - 96, elbowY - 109), 12);
-    return { elbowX, elbowY, angle, length };
-  }
-
-  function horns({ elbowX, elbowY, angle, length }) {
-    const c = world;
-    c.save();
-    c.lineCap = 'round';
-    c.lineJoin = 'round';
-    tattoo(elbowX, elbowY, angle, length - 16, 10, true);
-    c.translate(elbowX + length * Math.cos(angle), elbowY + length * Math.sin(angle));
-    c.rotate(angle + Math.PI / 2);
-    // Studs and cuff.
-    c.fillStyle = '#1e1922';
-    c.fillRect(-13, 4, 26, 16);
-    for (let i = -8; i < 10; i += 8) line(c, i, 9, i, 13, gold, 3);
-    const skin = c.createLinearGradient(-16, 0, 13, 0);
-    skin.addColorStop(0, '#724638');
-    skin.addColorStop(0.68, '#cf9370');
-    skin.addColorStop(1, '#93563c');
-    c.fillStyle = skin;
-    c.strokeStyle = '#1c101b';
-    c.lineWidth = 2.5;
-    const hand = new Path2D(
-      'M-9 5 L-16 -13 L-22 -35 Q-22 -40 -17 -38 L-8 -17 L-4 -22 L1 -19 L5 -20 L9 -17 L13 -43 Q17 -49 20 -42 L16 -11 L12 3 Z',
-    );
-    c.fill(hand);
-    c.stroke(hand);
-    line(c, -7, -17, -4, -9, '#56362c', 2);
-    line(c, 0, -18, 2, -10, '#56362c', 2);
-    line(c, 10, -11, -4, -6, '#39232a', 8);
-    line(c, 10, -12, -4, -7, '#eeac7f', 5);
-    c.restore();
-  }
   function perform(s, g, b, home) {
     const c = world,
       heavy = !home && heavyPart(b);
@@ -118,7 +52,7 @@ const Actors = (() => {
     c.scale(1, 1 - (loss ? 0.18 * end : 0) - 0.025 * Math.max(0, pulse) * power);
     c.translate(-142, -209);
     // Hide the upper arm under the sleeve, then pass the wrist over the guitar.
-    const arm = raise > 0.02 ? raisedArm(raise, b) : null;
+    const arm = Horns.lift(c, raise, b, s.low);
     part(rigs.frontman, 0);
     // Pin the ear to the neck. Let the torso supply translation, and limit
     // stacked reactions so the jaw cannot rotate through the collar.
@@ -126,8 +60,8 @@ const Actors = (() => {
     const tilt = loss ? nod * (1 - end) + 0.68 * end : nod;
     part(rigs.frontman, 1, 161, 42, Math.max(-0.81, Math.min(0.68, tilt)));
     if (arm) {
-      glow(c, 29, 18, 89, red, 0.38 * raise);
-      horns(arm);
+      glow(c, arm.x, arm.y - 91, 72, red, 0.32 * raise);
+      Horns.draw(c, arm);
     } else {
       part(
         rigs.frontman,

@@ -15,7 +15,8 @@
 | English/Persian copy and voice ID mapping | `content.js` |
 | Simulation event → sound, particles, pose or subtitle | `feedback.js` |
 | Canvas primitives and positioning, projected stage geometry | `render/canvas.js`, `render/set.js` |
-| Headbang, horns, walking, hit, attack and defeat poses | `render/actors.js` |
+| Headbang, walking, hit, attack and defeat poses | `render/actors.js` |
+| Rage and victory hand, elbow and beat movement | `render/horns.js`, `Game/art/horns*.svg` |
 | Layer order, lighting, capture rings and transient effects | `render/stage.js` |
 | Settings, results, cooldowns, card glyphs and colors | `ui/panels.js`, `ui/hud.js`, `ui/shop.js` |
 
@@ -43,6 +44,10 @@ For Mia's attack, `warning` holds an absolute deadline. `Rules.feedback` defines
 4. **Dialogue:** the source is `MoodBoard/Dialouge/KoumanDialouge.md`. Add the two subtitles in `content.js`, save the Persian clip as `Game/art/line<ID>.wav`, and trigger `speak(ID)` from the matching event. If a line is long, allow enough subtitle beats in `audio.js`.
 5. **Art:** both canvases use 1344 × 756 design pixels. The army camera magnifies the world and rhythm cues around the same origin. When moving the capture or deflection target, update the corresponding touch region in `styles/hud.css` for both views.
 
+### Shop input
+
+The primary pointer button buys an offer or sells an equipped boost immediately. For barracks, `selectCell()` in `ui/shop.js` recognizes two presses on the same soldier within 400 ms. It compares the unit object because the HUD can replace the buttons between presses. A merge replaces the unit, so the second press cannot accidentally sell the newly promoted soldier. `Siege.refund()` supplies the displayed and credited amount.
+
 ## Rebuilding the cutouts
 
 With Python 3 and Pillow 10+ installed, run `python develop/SpriteSources/build_rigs.py` from the repository root. This regenerates the eight transparent atlases in `Game/art/`. The game uses the saved WebP files directly.
@@ -53,7 +58,7 @@ Trace in the original PNG's pixel coordinates. The generator supersamples the ou
 
 Run `node --test tests/siege.test.cjs` from the repository root. The tests load the same core scripts as the game and require no browser dependencies. For UI changes, exercise these paths in a desktop browser and a landscape touch viewport:
 
-- Catch the first three souls, hire, open the shop, buy and resell a passive, then switch camera views.
+- Catch the first three souls, hire, open the shop, buy and resell a passive, then switch camera views. Inspect a soldier once and double-click it to sell. Repeat with touch.
 - Press Q early during the first warning at song time 0:32. Press again during the cyan window. Check that music returns to normal speed immediately. Let the next attack land.
 - Pause during a wind-up, resume, then retry after defeat. Check that the new run starts at full health and normal speed.
 - Switch to Persian, inspect prices and wallet, and confirm the guitar ring stays tappable with the drawer open.

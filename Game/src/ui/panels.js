@@ -42,7 +42,7 @@ function createPanels(app) {
               `<div class="line"><img src="art/${k}.png" alt=""><span><b>${T(abilityNames[k])}</b> · ${help[k]}</span></div>`,
           )
           .join('') +
-        `<hr><p>${tr('1–5 recruit. Triples merge. V switches view. B opens the shop. Right-click a boost to buy, left-click to sell permanent boosts. On touch, tap a card. Esc pauses.', '۱ تا ۵ استخدام. سه سرباز ترکیب می‌شوند. V تغییر دوربین و B فروشگاه. راست‌کلیک خرید و چپ‌کلیک فروش. روی موبایل کارت را لمس کن. Esc توقف.')}</p>` +
+        `<hr><p>${tr('1–5 recruit. Triples merge. V switches view. B opens the shop. Left-click or tap to buy. Double-click or double-tap a soldier in the barracks to sell. Esc pauses.', '۱ تا ۵ استخدام. سه سرباز ترکیب می‌شوند. V تغییر دوربین و B فروشگاه. برای خرید چپ‌کلیک کن یا لمس کن. برای فروش روی سرباز در سربازخانه دوبار کلیک کن یا دو بار لمس کن. Esc توقف.')}</p>` +
         action('back', true);
     } else if (kind === 'settings') {
       const slider = (k, en, fa, min = 0, max = 100) =>

@@ -136,6 +136,7 @@ function createFeedback(app) {
         charm(1);
         break;
       case 'dismiss':
+        app.hud.notice(`${tr(...names[a.type])} ${tiers[a.tier]} · +${b}`, 1.6);
         charm(2);
         break;
       case 'repair':

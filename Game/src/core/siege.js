@@ -108,11 +108,17 @@ const Siege = (() => {
       this.emit(unit.tier > tier ? 'merge' : 'hire', unit, plan.slot);
       return true;
     }
+    /** Merged soldiers retain the total paid for their contributors. */
+    refund(i) {
+      return Math.floor((this.cells[i]?.paid ?? 0) / 2);
+    }
     dismiss(i) {
-      if (!this.cells[i] || this.outcome) return;
-      this.souls += Math.floor(this.cells[i].paid / 2);
+      const unit = this.cells[i];
+      if (!unit || this.outcome) return;
+      const amount = this.refund(i);
+      this.souls += amount;
       this.cells[i] = null;
-      this.emit('dismiss');
+      this.emit('dismiss', unit, amount);
     }
     cast(key) {
       // Q is a reaction, not a cooldown ability. Only a live cyan window accepts it.

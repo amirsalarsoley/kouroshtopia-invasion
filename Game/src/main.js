@@ -31,7 +31,6 @@ const app = (() => {
     game: null,
     selected: -1,
     tier: 0,
-    selling: false,
     menuOpen: false,
     noticeUntil: 0,
     voiceUntil: 0,

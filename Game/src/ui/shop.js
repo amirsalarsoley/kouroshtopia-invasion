@@ -71,27 +71,39 @@ function createShop(app) {
     ${small ? '' : `<b>${tr(en, fa)}</b><small>${tr(desc, descFa)}</small>`}
     ${stash ? `<b>${tr(en, fa)}</b>` : ''}</button>`;
   }
-  function trade(id, sell, touch) {
-    if (sell || (touch && state.game.owned.has(id))) {
-      if (!state.game.sell(id))
-        app.hud.notice(
-          tr(
-            'Right-click to buy · Left-click owned items to sell',
-            'خرید با راست‌کلیک · فروش با چپ‌کلیک',
-          ),
-          2,
-        );
-    } else if (!state.game.buy(id)) {
+  /** Both mouse and touch activate the action shown on the card immediately. */
+  function trade(id) {
+    lastPick = null;
+    if (state.game.owned.has(id)) state.game.sell(id);
+    else if (!state.game.buy(id)) {
       app.hud.notice(
-        state.game.owned.has(id)
-          ? tr('Already equipped', 'قبلاً خریدی')
-          : state.game.souls < boosts[id][0]
-            ? tr('Not enough souls', 'روح کافی نیست')
-            : tr('No effect right now', 'الان اثری ندارد'),
+        state.game.souls < boosts[id][0]
+          ? tr('Not enough souls', 'روح کافی نیست')
+          : tr('No effect right now', 'الان اثری ندارد'),
         1.5,
       );
     }
     $('tooltip').hidden = true;
+    app.hud.refresh();
+  }
+  // The HUD rebuilds its buttons every beat. Match the actual soldier rather
+  // than a DOM node so double-clicks survive a repaint but never sell a merge.
+  let lastPick = null;
+  function selectCell(slot, time, pointer) {
+    const unit = state.game.cells[slot];
+    const repeat =
+      unit &&
+      state.selected === slot &&
+      lastPick?.unit === unit &&
+      lastPick.pointer === pointer &&
+      time - lastPick.time <= 400;
+    if (repeat) {
+      state.game.dismiss(slot);
+      state.selected = -1;
+    } else {
+      state.selected = !unit && state.selected === slot ? -1 : slot;
+    }
+    lastPick = unit && !repeat ? { unit, time, pointer } : null;
     app.hud.refresh();
   }
   function paintShop() {
@@ -115,24 +127,25 @@ function createShop(app) {
           `<button data-slot="${i}" class="cell ${i === state.selected ? 'picked' : ''}" aria-label="${u ? tr(...names[u.type]) + ' ' + tiers[u.tier] : tr('Empty', 'خالی')} ${i + 1}">${u ? `<img src="art/unit${u.type}.png" alt=""><b>${tiers[u.tier]}</b>` : '+'}</button>`,
       )
       .join('');
-    $('slotInfo').textContent = matchMedia('(pointer:coarse)').matches
-      ? tr('Tap to buy or sell', 'لمس برای خرید یا فروش')
-      : tr('Right: buy · Left: sell', 'راست: خرید · چپ: فروش');
+    const touch = matchMedia('(pointer:coarse)').matches;
+    $('slotInfo').textContent = touch
+      ? tr('Tap to buy', 'برای خرید لمس کن')
+      : tr('Left-click to buy', 'چپ‌کلیک برای خرید');
     $('offers').innerHTML = state.game.shop.map((id) => offerButton(id)).join('');
     $('inventory').innerHTML = [...state.game.owned].map((id) => offerButton(id, true, true)).join('');
     const u = state.game.cells[state.selected];
+    const sellHint = touch
+      ? tr('Double-tap a soldier to sell', 'برای فروش سرباز دو بار لمس کن')
+      : tr('Double-click a soldier to sell', 'برای فروش سرباز دوبار کلیک کن');
     $('selection').innerHTML = u
-      ? `<span>${tr(...names[u.type])} ${tiers[u.tier]} · ${tr(...roles[u.type])}</span><button class="small" data-sell="yes">${state.selling ? tr('Confirm', 'تأیید') : tr('Sell', 'فروش')} +${Math.floor(u.paid / 2)}</button>`
+      ? `<span>${tr(...names[u.type])} ${tiers[u.tier]} · ${tr(...roles[u.type])}<br>${sellHint} <strong>+${state.game.refund(state.selected)}</strong></span>`
       : state.selected >= 0
         ? tr(
             `Cell ${state.selected + 1} selected · pick a recruit below`,
             `خانه ${state.selected + 1} · از پایین سرباز بخر`,
           )
-        : tr(
-            'Tap a cell to place or sell · 3 matching units auto-merge',
-            'خانه را انتخاب کن · سه سرباز یکسان ترکیب می‌شوند',
-          );
+        : `${sellHint} · ${tr('Triples merge', 'سه سرباز یکسان ترکیب می‌شوند')}`;
   }
 
-  return { splash, paintShop, drawerContents, trade };
+  return { splash, paintShop, drawerContents, trade, selectCell };
 }

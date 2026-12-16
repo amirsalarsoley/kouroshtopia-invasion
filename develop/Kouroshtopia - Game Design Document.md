@@ -130,7 +130,7 @@ Each row holds four cells. Columns are equal. A barracks joins its row’s next 
 
 **Auto-merge:** three barracks of the same type and tier become one of the next tier anywhere on the grid. Keep the oldest cell and its dispatch phase. Repeat until no triple remains. Tier V is final. Troops already marching finish at their original tier. Merging preserves base output and frees space; a new crest and a three-note chord mark the promotion.
 
-**Full grid:** preview the entire merge before charging. Allow a purchase if it immediately completes a triple, even without a spare cell. Otherwise block the purchase and highlight matching pairs. Select a cell and confirm dismissal to recover 50% of the actual souls invested, rounded down. Shop discounts count toward the invested amount.
+**Full grid:** preview the entire merge before charging. Allow a purchase if it immediately completes a triple, even without a spare cell. Otherwise block the purchase and highlight matching pairs. Double-click or double-tap a soldier in the barracks to recover 50% of the actual souls invested immediately, rounded down. Shop discounts count toward the invested amount.
 
 **Tier V in nine purchases:** after layer 7, buy nine tier-III barracks of one type for 720 souls. Purchases 3, 6 and 9 make tier IV. The last three IVs merge immediately. Earlier tier-I and tier-II purchases still contribute through ordinary triples.
 
@@ -237,7 +237,7 @@ Roll four different boosts when the run begins and on entry to each new layer. D
 
 ### Two input layouts
 
-**PC · keyboard and mouse.** Keep the ability bar in Q, W, E, R order with E larger. Mouse clicks select cells, purchases and recruit tiers. Clicking a soldier buys it; hovering shows its stats and projected merge. Keys 1–5 are optional recruitment shortcuts. Escape pauses. Allow remapping.
+**PC · keyboard and mouse.** Keep the ability bar in Q, W, E, R order with E larger. Left-click a recruit portrait or boost to buy immediately. Single-click a barracks soldier to inspect it; double-click to sell. Click an equipped boost to sell it. Keys 1–5 are optional recruitment shortcuts. Escape pauses. Allow remapping.
 
 **Mobile · landscape touch.** Anchor a large E pad under the left thumb. Fan Q, W and R around it. Put the four shop cards and five recruit icons on the right in two rows, with a tier selector above. The grid sits between them. A tap buys; holding an offer opens details without purchasing. Accept simultaneous E and shopping touches. Offer a left/right hand swap.
 

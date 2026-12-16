@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="344" height="176" viewBox="0 0 86 44">
+  <title>Kourosh — upper arm under the pauldron</title>
+  <defs>
+    <linearGradient id="arm" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#41242b"/><stop offset=".35" stop-color="#795246"/>
+      <stop offset=".72" stop-color="#bd8a6d"/><stop offset="1" stop-color="#674340"/>
+    </linearGradient>
+  </defs>
+  <!-- Local joints: sleeve (15,22), elbow (70,22). -->
+  <path d="M10 9C25 8 36 3 55 10L72 11Q83 13 82 24Q81 32 71 34C63 33 51 38 36 37L10 34Q-3 22 10 9Z"
+        fill="url(#arm)" stroke="#1b1019" stroke-width="2"/>
+  <path d="M10 13Q35 2 51 11Q37 10 27 18L29 25 18 32 8 28Z" fill="#321f27" opacity=".64"/>
+  <path d="M28 33Q44 37 56 32L68 31Q55 30 50 31L38 32Z" fill="#e3aa7d"/>
+  <g fill="none" stroke="#30232a" stroke-linecap="round" opacity=".8">
+    <path d="M20 33Q18 22 27 15Q39 5 50 16C59 27 41 34 36 24C33 18 43 15 45 20L44 23 41 22M31 36Q23 22 34 16M45 35Q57 34 59 23L65 16" stroke-width="2.1"/>
+    <path d="M29 35Q22 25 29 17M38 12Q49 11 51 21M41 31Q52 33 56 24M47 15 53 10M50 18 57 14M52 22 60 18M34 28 31 31M35 31 34 34M29 11 31 14M33 9 34 12M38 8 38 11"/>
+  </g>
+  <path d="M52 33Q60 32 60 23L68 17 63 24Q63 30 52 33ZM22 26Q25 18 22 14L18 22Z" fill="#452c2f"/>
+</svg>

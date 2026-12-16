@@ -73,6 +73,18 @@ test('persistent boosts sell once across breaches; consumed healing cannot be so
   assert.equal(g.souls, 36);
 });
 
+test('selling a merged soldier refunds half the total invested only once', () => {
+  const g = new Siege();
+  g.souls = 36;
+  for (let i = 0; i < 3; i++) g.hire(0, 0);
+  assert.equal(g.cells[0].tier, 1);
+  assert.equal(g.refund(0), 18);
+  g.dismiss(0);
+  g.dismiss(0);
+  assert.equal(g.souls, 18);
+  assert.equal(g.cells[0], null);
+});
+
 test('guards strike temporary troops, not their barracks', () => {
   const events = [];
   const g = new Siege((e) => events.push(e));

@@ -122,8 +122,10 @@ html[lang='fa'] #drawerBtn {
   line-height: 1.12;
   font-size: 1.24cqw;
 }
-#selection button {
-  font-size: 1.14cqw;
+#selection strong {
+  color: var(--teal);
+  direction: ltr;
+  display: inline-block;
   white-space: nowrap;
 }
 #quickShop {

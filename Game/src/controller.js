@@ -40,7 +40,7 @@ function createController(app) {
     resetPoses();
     $('tooltip').hidden = true;
     state.game = new Siege(event);
-    state.menuOpen = state.selling = false;
+    state.menuOpen = false;
     state.selected = -1;
     state.tier = 0;
     shownTick = -1;
@@ -117,11 +117,9 @@ function createController(app) {
     } else if (key === 'b') {
       state.menuOpen = !state.menuOpen;
       state.selected = -1;
-      state.selling = false;
     } else if (/^[1-5]$/.test(key)) {
       if (state.game.hire(+key - 1, state.tier, state.selected)) {
         state.selected = -1;
-        state.selling = false;
       } else if (state.game.souls < prices[state.tier])
         notice(tr('Catch more souls with E', 'با E روح بیشتری بگیر'), 1.25);
     } else if (!state.game.cast(key) && state.game.ready[key] <= state.game.b)

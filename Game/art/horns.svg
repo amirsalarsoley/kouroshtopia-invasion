@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="352" height="592" viewBox="0 0 88 148">
+  <title>Kourosh — raised right hand and forearm</title>
+  <defs>
+    <linearGradient id="skin">
+      <stop stop-color="#59302b"/><stop offset=".24" stop-color="#a65e46"/>
+      <stop offset=".68" stop-color="#d8906a"/><stop offset=".88" stop-color="#ffc08c"/>
+      <stop offset="1" stop-color="#91513c"/>
+    </linearGradient>
+    <linearGradient id="fold" x1=".2" y1="0" x2=".65" y2="1">
+      <stop stop-color="#ffe2ab"/><stop offset=".33" stop-color="#d38b65"/>
+      <stop offset=".78" stop-color="#99513b"/><stop offset="1" stop-color="#552632"/>
+    </linearGradient>
+    <linearGradient id="ink">
+      <stop stop-color="#332328"/><stop offset=".24" stop-color="#63453f"/>
+      <stop offset=".57" stop-color="#9d7560"/><stop offset=".86" stop-color="#bb8666"/>
+      <stop offset="1" stop-color="#523434"/>
+    </linearGradient>
+    <linearGradient id="brass" x1="0" y1="0" x2=".3" y2="1">
+      <stop stop-color="#ffefb2"/><stop offset=".45" stop-color="#d7a865"/>
+      <stop offset=".65" stop-color="#72452d"/><stop offset="1" stop-color="#bd8750"/>
+    </linearGradient>
+    <linearGradient id="cuff">
+      <stop stop-color="#0d0c16"/><stop offset=".57" stop-color="#403537"/>
+      <stop offset=".72" stop-color="#29222b"/><stop offset="1" stop-color="#100e16"/>
+    </linearGradient>
+    <path id="stud" d="M0-3.3 3.5 0 0 3.3-3.5 0Z" fill="url(#brass)" stroke="#130f17" stroke-width=".85"/>
+  </defs>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <!-- The elbow is centred at 44,132. Its outside contour overlaps the upper arm. -->
+    <path d="M34 65Q34 81 30 98C26 114 31 122 31 132Q31 143 42 145Q54 146 57 136L59 114Q61 105 57 91L54 65Z"
+          fill="url(#ink)" stroke="#1b1219" stroke-width="2"/>
+    <path d="M34 75Q38 95 32 109L33 122Q27 112 31 98Z" fill="#42272c"/>
+    <path d="M53 77Q53 87 57 103L58 111Q59 102 56 92Z" fill="#ebb484"/>
+    <path d="M55 119Q53 130 43 137L35 137Q39 145 49 142L55 136Z" fill="#673d34"/>
+    <!-- Engraved foliage around the eye and broken cog tattoo. -->
+    <g fill="none" stroke="#26222a" opacity=".85">
+      <path d="M32 118C40 126 52 120 54 110S47 95 40 100C33 105 37 113 44 112Q50 110 47 105L43 105" stroke-width="2"/>
+      <path d="M35 102Q35 94 43 91C51 87 52 84 51 79M39 97Q53 91 56 105M34 117Q41 122 49 116M33 128Q43 124 44 134M55 127Q48 130 49 136" stroke-width="1.5"/>
+      <path d="m37 84 3 6m2-8 1 5m3-6-1 4m6 11 3-2m-2 5 3-1m-2 19 3 2m-6 1 2 3m-5-1 1 3m-14-12-2 1m2-4h-2m2-4-2-1"/>
+    </g>
+    <path d="M33 103Q38 92 48 90L50 87C41 89 37 94 34 89ZM53 111Q55 105 51 100Q62 108 52 115L57 112Q57 119 53 123Z" fill="#34252a"/>
+    <path d="M35 121Q45 127 51 120M37 101Q42 95 48 98M43 114Q49 114 50 110" fill="none" stroke="#e5b98c" opacity=".7"/>
+    <!-- Palm, little finger and longer index finger share a continuous outline. -->
+    <path d="M34 69 33 59Q28 53 27 43L26 35 22 24 20 17Q19 13 22 12Q25 11 27 15L30 22 33 29 36 34 46 33 50 29 53 18 57 6Q58 2 62 3Q65 4 64 9L62 19 60 29 59 38Q64 42 61 48L55 58 54 68Z"
+          fill="url(#skin)" stroke="#1b1017" stroke-width="2.1"/>
+    <path d="M22 16 26 25 30 34 31 45Q34 54 41 57L45 63 35 64 34 58Q28 49 28 37L24 25Z" fill="#7e3e34"/>
+    <path d="M24 14Q26 14 28 20L31 27 28 24Z" fill="#ffcd9c"/>
+    <path d="M51 31 54 21 57 20 56 25 54 33 58 37 53 39 49 36Z" fill="#853e35"/>
+    <path d="M58 10 60 5Q64 4 62 11L60 17 58 17 59 13Z" fill="#ffdda4"/>
+    <path d="M58 20 61 19 58 29 56 27Z" fill="#fbc490"/>
+    <g fill="none" stroke="#682d2c" stroke-width=".95">
+      <path d="m24 22 3-1m-2 3 3-1m-1 7 4-2m24-10 4 1m-4 1 2 1m-4 5 5 2m-5 0 3 1M32 50q2 5 8 6m-3 4 7 1"/>
+    </g>
+    <path d="M29 35Q34 30 41 35L54 32 55 45Q49 54 36 49L31 43Z" fill="#48232a"/>
+    <!-- Two distinct folded fingers, thumb crossing them from the index side. -->
+    <g fill="url(#fold)" stroke="#351b20" stroke-width="1.5">
+      <path d="M32 34Q32 30 36 29L40 30Q43 31 43 37L42 42Q40 46 36 43L33 40Z"/>
+      <path d="M41 33Q41 28 45 27L49 28Q52 29 52 34L50 40Q49 44 44 42L41 39Z"/>
+    </g>
+    <path d="M34 34 39 33M44 32 49 31M35 39 39 39M44 37 48 37" fill="none" stroke="#783a30" stroke-width="1.1"/>
+    <path d="M33 34Q36 32 41 33L41 36Q37 35 33 37Z" fill="url(#brass)" stroke="#38222a" stroke-width=".8"/>
+    <path d="M54 55Q60 49 61 43Q61 39 57 37L52 37 46 40 39 42Q35 43 37 46Q40 50 46 48L50 47Q45 51 46 55"
+          fill="url(#fold)" stroke="#33161d" stroke-width="1.65"/>
+    <path d="M38 44 42 42 44 45Q42 47 39 46Z" fill="#efad8d" stroke="#6c382f" stroke-width=".7"/>
+    <path d="M48 42 53 39 57 39M48 55Q49 51 53 50M30 39 31 45" fill="none" stroke="#ffcd99" stroke-width="1.2"/>
+    <path d="M45 42 46 45M45 54Q46 57 50 57M36 51 41 52M39 58 42 59" fill="none" stroke="#8d4d37"/>
+    <!-- Curved leather cuff, stitched edges and raised brass studs. -->
+    <path d="M31 62Q43 65 56 61L58 77Q46 81 30 78Z" fill="url(#cuff)" stroke="#130e17" stroke-width="2"/>
+    <path d="M32 65Q43 68 55 64M32 76Q44 78 56 75" fill="none" stroke="#bb8754" stroke-width="1.1"/>
+    <use href="#stud" x="35" y="71"/><use href="#stud" x="44" y="72"/><use href="#stud" x="53" y="70"/>
+  </g>
+</svg>

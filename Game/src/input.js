@@ -6,7 +6,7 @@ function bindInputs(app) {
   const { save } = app.audio;
   const { panel } = app.panels;
   const { labels, refresh } = app.hud;
-  const { trade } = app.shop;
+  const { trade, selectCell } = app.shop;
   const { tr } = app.text;
   $('start').onclick = start;
   $('language').onclick = () => {
@@ -48,16 +48,13 @@ function bindInputs(app) {
     else if (a === 'resume') resume();
     else panel(a);
   };
-  $('hud').addEventListener('contextmenu', (e) => {
-    if (e.target.closest('[data-offer]')) e.preventDefault();
-  });
   $('hud').addEventListener('pointerover', (e) => {
     const card = e.target.closest('[data-offer]');
-    if (!card || e.pointerType === 'touch') return;
+    if (!card || card.disabled || e.pointerType === 'touch') return;
     const id = +card.dataset.offer;
     const how = state.game.owned.has(id)
       ? tr('Left-click to sell', 'چپ‌کلیک برای فروش')
-      : tr('Right-click to buy', 'راست‌کلیک برای خرید');
+      : tr('Left-click to buy', 'چپ‌کلیک برای خرید');
     $('tooltip').textContent = card.ariaLabel + '  ·  ' + how;
     $('tooltip').hidden = false;
   });
@@ -68,13 +65,14 @@ function bindInputs(app) {
     if (state.mode !== 'playing') return;
     const btn = e.target.closest('button');
     if (!btn || btn.disabled) return;
-    if (e.button !== 0 && !(e.button === 2 && btn.dataset.offer != null)) return;
+    if (e.button !== 0) return;
     e.preventDefault();
     const data = btn.dataset;
-    if (data.offer != null) {
+    if (data.offer != null || data.slot != null) {
       sync();
-      if (!state.game.outcome)
-        trade(+data.offer, e.pointerType === 'mouse' && e.button === 0, e.pointerType !== 'mouse');
+      if (state.game.outcome) return;
+      if (data.slot != null) selectCell(+data.slot, e.timeStamp, e.pointerType);
+      else trade(+data.offer);
       return;
     }
     if (btn.id === 'viewBtn') return command('v');
@@ -84,17 +82,6 @@ function bindInputs(app) {
     if (data.key) return command(data.key);
     if (data.hire != null) return command(String(+data.hire + 1));
     if (data.tier != null) state.tier = +data.tier;
-    if (data.slot != null) {
-      state.selected = state.selected === +data.slot ? -1 : +data.slot;
-      state.selling = false;
-    }
-    if (data.sell) {
-      if (state.selling) {
-        state.game.dismiss(state.selected);
-        state.selling = false;
-        state.selected = -1;
-      } else state.selling = true;
-    }
     refresh();
   });
   window.addEventListener('keydown', (e) => {
