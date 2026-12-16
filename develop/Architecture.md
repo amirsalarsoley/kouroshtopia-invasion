@@ -1,0 +1,54 @@
+# Kouroshtopia: Invasion · developer guide
+
+## Run and edit
+
+`Game/` is the entire playable site. Change a source file, save and reload `Game/index.html`. There is no generated JavaScript bundle to update. The page loads classic scripts in dependency order so `file://` launches work without a server. Each file exports a single factory, class or namespace. `src/main.js` creates one application context and installs the listeners once.
+
+| Change | Start here, relative to `Game/src/` |
+|---|---|
+| Chart, defense health, tier prices, ability costs, parry timing | `core/rules.js` |
+| Two-per-category store rolls, board space, triple merges | `core/market.js` |
+| Movement, guard damage, casts, income, victory and timeout | `core/siege.js` |
+| Start, pause, four-beat count-in, retry, input calibration | `controller.js` |
+| Keyboard, mouse and touch routing | `input.js` |
+| Sound effects, track speed, voice ducking, volume | `audio.js` |
+| English/Persian copy and voice ID mapping | `content.js` |
+| Simulation event → sound, particles, pose or subtitle | `feedback.js` |
+| Canvas primitives and positioning, projected stage geometry | `render/canvas.js`, `render/set.js` |
+| Headbang, horns, walking, hit, attack and defeat poses | `render/actors.js` |
+| Layer order, lighting, capture rings and transient effects | `render/stage.js` |
+| Settings, results, cooldowns, card glyphs and colors | `ui/panels.js`, `ui/hud.js`, `ui/shop.js` |
+
+The five stylesheets in `Game/styles/` load from shared stage geometry to menus, combat HUD, shop and responsive overrides. Sizing uses the 16:9 stage as the container. Armies travel left to right in both languages. Mirror only the Persian reading order, not the lanes or physical key placements.
+
+## State and timing
+
+`app.state.game` is one `Siege` per song. `app.state` keeps navigation and UI selections apart from the combat model. `app.opt` is persisted under `invasion-v1`; the current army, wallet and progress are not saved. Event handlers read the current `state.game` at action time. Do not retain a reference across retries.
+
+```
+home → loading → playing → outro → end → home or loading
+                   ↕
+              paused → count → playing
+```
+
+`controller.sync()` reads the song playhead in seconds and converts it to fractional beats (`currentTime × BPM / 60`). This happens before input judgment and before drawing. `Siege.advance()` catches up integer beats in order, even after a slow frame. Combat uses unadjusted beats; only the rhythm check sees the input offset. Effects use song seconds. Only the menu and post-song outro run without a live music clock.
+
+For Mia's attack, `warning` holds an absolute deadline. `Rules.feedback` defines the wind-up, slow interval, permitted input window and playback rate. As the deadline approaches, `audio.tempo()` slows the media element, so soldiers, music, particles and incoming attacks slow together. Do not multiply the simulation delta by the rate again. An early press is ignored. A successful Q clears the warning and blocks the hit; missing the deadline costs 20 HP. Change Q's regular effect in `Siege.cast()` below the deflection branch.
+
+## Adding events and content
+
+1. **Actions:** decide the outcome in `core/siege.js`, then use `this.emit(name, payload, optionalDetail)`. The simulation needs neither audio nor browser APIs. Handle the presentation in `feedback.js`. Never rely on an animation finishing to deliver damage.
+2. **Poses:** original flat cutouts live in `develop/SpriteSources/`. The transparent WebP atlases are four equal-width cutouts, not four successive frames. `frontman.webp` contains torso, head, strumming arm and lower body; `soloist.webp` contains torso, head, conducting arm and microphone. `rig0`–`rig5` contain core, action limb, left and right legs. For a new pose, record its start at `scene.time`, blend it using `age()`, and clear its timestamp in `controller.resetPoses()`.
+3. **Shop:** keep item IDs stable. Add a catalog entry, assign an offer pool and specify whether it enters `owned` or is consumed. Keep eligibility in `canBuy()` so affordability and click behavior agree. Give the same index a target and glyph in `ui/shop.js`. Target tags drive both labels and purchase highlights. Permanent upgrades pay half price on sale.
+4. **Dialogue:** the source is `MoodBoard/Dialouge/KoumanDialouge.md`. Add the two subtitles in `content.js`, save the Persian clip as `Game/art/line<ID>.wav`, and trigger `speak(ID)` from the matching event. If a line is long, allow enough subtitle beats in `audio.js`.
+5. **Art:** both canvases use 1344 × 756 design pixels. The army camera magnifies the world and rhythm cues around the same origin. When moving the capture or deflection target, update the corresponding touch region in `styles/hud.css` for both views.
+
+## Verify a change
+
+Run `node --test tests/siege.test.cjs` from the repository root. The tests load the same core scripts as the game and require no browser dependencies. For UI changes, exercise these paths in a desktop browser and a landscape touch viewport:
+
+- Catch the first three souls, hire, open the shop, buy and resell a passive, then switch camera views.
+- Press Q early during the first warning at song time 0:32. Press again during the cyan window. Check that music returns to normal speed immediately. Let the next attack land.
+- Pause during a wind-up, resume, then retry after defeat. Check that the new run starts at full health and normal speed.
+- Switch to Persian, inspect prices and wallet, and confirm the guitar ring stays tappable with the drawer open.
+- Test a Git-only export with no private `siege.mp3`. The second `<source>` must play the original `clockwork.mp3` track.

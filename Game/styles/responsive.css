@@ -1,0 +1,139 @@
+/* RTL labels and touch targets. Keep the battle direction fixed in both languages. */
+html[lang='fa'] #selection,
+html[lang='fa'] #offers,
+html[lang='fa'] #subtitle,
+html[lang='fa'] #notice {
+  direction: rtl;
+}
+html[lang='fa'] #offers em {
+  float: left;
+}
+@media (orientation: portrait) {
+  #stage {
+    visibility: hidden;
+  }
+  #rotate {
+    display: grid;
+    place-items: center;
+    position: absolute;
+    gap: 1rem;
+    color: var(--gold);
+    font-size: 5vw;
+  }
+  #rotate span {
+    font-size: 18vw;
+  }
+}
+@media (pointer: coarse), (max-width: 900px) {
+  .skill {
+    width: 6.2cqw;
+    height: 6.2cqw;
+  }
+  .skill[data-key='e'] {
+    width: 7.55cqw;
+    height: 7.55cqw;
+  }
+  #skills {
+    left: 1.1%;
+    gap: 1cqw;
+  }
+  #recruits {
+    left: 49%;
+    gap: 0.36cqw;
+  }
+  .recruit {
+    width: 5.1cqw;
+    height: 5.1cqw;
+  }
+  .recruit b,
+  .skill kbd {
+    font-size: 1.52cqw;
+  }
+  #wallet {
+    right: 10.8%;
+  }
+  #tierPick {
+    left: 64%;
+  }
+  #tierPick button {
+    min-width: 3.8cqw;
+    height: 5.3cqw;
+  }
+  #pauseBtn,
+  .utility button {
+    min-width: 4.65cqw;
+    height: 4.65cqw;
+    font-size: 1.8cqw;
+  }
+  #drawerBtn {
+    height: 5.6cqw;
+  }
+  #drawer {
+    bottom: 16%;
+    width: 62cqw;
+  }
+  #grid {
+    grid-template-columns: repeat(4, 4.6cqw);
+  }
+  .cell {
+    height: 4.6cqw;
+  }
+  #offers button {
+    min-height: 6.7cqw;
+  }
+  #offers small,
+  #offers b,
+  .drawerHeading,
+  #selection {
+    font-size: 1.39cqw;
+  }
+  #panel {
+    width: 57cqw;
+    font-size: 1.75cqw;
+  }
+  .textBtn {
+    font-size: 1.8cqw;
+  }
+  #notice {
+    font-size: 1.75cqw;
+  }
+}
+@media (pointer: coarse), (max-width: 900px) {
+  #viewBtn {
+    height: 4.65cqw;
+    font-size: 1.7cqw;
+    min-width: 8.6cqw;
+  }
+  #quickShop {
+    right: 0.8%;
+    width: 6.9cqw;
+  }
+  #quickShop .item {
+    height: 6.68cqw;
+  }
+  #quickShop .item span,
+  #quickShop .item em {
+    font-size: 1.47cqw;
+    line-height: 1.25;
+  }
+  #drawer {
+    width: 55cqw;
+  }
+  #offers .item b,
+  #offers .item small,
+  #selection {
+    font-size: 1.24cqw;
+  }
+  #offers button.item {
+    min-height: 7.8cqw;
+  }
+  #inventory .item {
+    height: 4.8cqw;
+  }
+  #inventory em {
+    font-size: 1.34cqw;
+  }
+  #warn {
+    min-height: 4cqw;
+  }
+}

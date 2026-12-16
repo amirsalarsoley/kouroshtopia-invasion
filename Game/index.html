@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#100e18" />
+    <title>Kouroshtopia: Invasion</title>
+    <link rel="icon" href="art/e.png" />
+    <link rel="stylesheet" href="styles/base.css" />
+    <link rel="stylesheet" href="styles/menus.css" />
+    <link rel="stylesheet" href="styles/hud.css" />
+    <link rel="stylesheet" href="styles/shop.css" />
+    <link rel="stylesheet" href="styles/responsive.css" />
+  </head>
+  <body>
+    <audio id="song" preload="auto">
+      <source src="art/siege.mp3" type="audio/mpeg" />
+      <source src="art/clockwork.mp3" type="audio/mpeg" />
+    </audio>
+    <audio id="dialogue" preload="auto" src="art/line1.wav"></audio>
+    <svg width="0" height="0" aria-hidden="true" style="position: absolute">
+      <defs>
+        <symbol id="sound" viewBox="0 0 24 24">
+          <path d="M3 9h4l5-5v16l-5-5H3Z M16 8q4 4 0 8 M19 5q7 7 0 14" />
+        </symbol>
+        <symbol id="silent" viewBox="0 0 24 24">
+          <path d="M3 9h4l5-5v16l-5-5H3Z M16 9l6 6m0-6-6 6" />
+        </symbol>
+        <symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6" /></symbol>
+        <symbol id="gear" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="3.4" />
+          <path
+            d="M10 2h4l.7 2.5 2 .9 2.3-1.2 2.6 3-1.4 2 .7 2 2.1.8-1 4-2.4.2-1.4 1.7.5 2.3-3.6 1.8-1.6-1.9h-3L9 22l-3.6-1.8.5-2.3-1.4-1.7L2 16l-1-4 2.1-.8.7-2-1.4-2 2.6-3 2.3 1.2 2-.9z"
+          />
+        </symbol>
+        <symbol id="pause" viewBox="0 0 24 24"><path stroke-width="5" d="M7 4v16M17 4v16" /></symbol>
+        <symbol id="chevron" viewBox="0 0 24 24"><path stroke-width="3" d="m4 15 8-8 8 8" /></symbol>
+        <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4v16l13-8z" /></symbol>
+      </defs>
+    </svg>
+    <main id="stage" class="home">
+      <div id="camera">
+        <div id="depth">
+          <img src="art/stage.webp" id="city" alt="" />
+          <img src="art/wings.webp" id="wings" alt="" />
+        </div>
+        <canvas width="1344" height="756" id="actors"></canvas>
+      </div>
+      <div id="shade"></div>
+      <canvas width="1344" height="756" id="cues"></canvas>
+      <div id="home">
+        <div class="utility">
+          <button id="language">فارسی</button>
+          <button id="soundBtn" aria-label="Sound">
+            <svg><use href="#sound" /></svg>
+          </button>
+          <button id="settings" aria-label="Settings">
+            <svg><use href="#gear" /></svg>
+          </button>
+          <button id="fullscreen" aria-label="Fullscreen">
+            <svg><use href="#expand" /></svg>
+          </button>
+        </div>
+        <div id="logo">
+          <svg viewBox="0 0 300 80" class="crest" aria-hidden="true">
+            <defs>
+              <g id="wing">
+                <path
+                  d="M123 42C81 46 76 25 10 27Q48 30 57 43L39 33Q65 55 102 55L66 45Q85 61 124 58"
+                  fill="#bc8d50"
+                  stroke="#f2d69a"
+                />
+                <path d="M113 45Q80 43 52 34M120 53L88 47" stroke="#241522" stroke-width="2" />
+                <path d="M108 42V27l4-6 3 6v11m4-7V18l4-7 4 7v6" stroke="#e8c686" fill="#755437" />
+                <path d="M24 56h37M26 53l-6 3 6 3z" fill="#cfab70" stroke="#cfab70" />
+              </g>
+            </defs>
+            <use href="#wing" />
+            <use href="#wing" transform="translate(300) scale(-1 1)" />
+            <circle
+              cx="150"
+              cy="42"
+              r="30"
+              fill="#100f1a"
+              stroke="#c6985d"
+              stroke-width="6"
+              stroke-dasharray="6 4"
+            />
+            <circle cx="150" cy="42" r="27" fill="#17151e" stroke="#f3d39b" stroke-width="2" />
+            <path d="M150 1 172 43 150 78 128 43Z" stroke="#f5d08e" stroke-width="2" fill="#382246" />
+            <path d="M150 13 164 43 150 66 136 43Z" stroke="#e7bc72" fill="#9758ad" />
+            <path
+              d="M125 43h13l5-8 5 18 5-28 4 22 4-7 3 3h11"
+              stroke="#fff9d4"
+              fill="none"
+              stroke-width="2.3"
+            />
+          </svg>
+          <h1>Kouroshtopia</h1>
+          <div class="subtitle">Invasion</div>
+        </div>
+        <div class="homeActions">
+          <button class="primary" id="start">
+            <svg><use href="#play" /></svg><span data-t="play">Start Siege</span>
+          </button>
+          <button class="textBtn" id="guide" data-t="guide">How to play</button>
+        </div>
+      </div>
+      <section id="hud" hidden>
+        <div class="bar life">
+          <div><i id="hpFill"></i><b id="health"></b></div>
+          <img src="art/face.png" alt="" /><span id="heroLabel">Kourosh</span>
+        </div>
+        <div class="bar defense">
+          <div><i id="wallFill"></i><b id="layer"></b></div>
+          <img src="art/castle.png" alt="" /><span id="fort"></span>
+        </div>
+        <div id="clock">03:36</div>
+        <button id="pauseBtn" aria-label="Pause">
+          <svg><use href="#pause" /></svg>
+        </button>
+        <button id="viewBtn" class="small"></button>
+        <button id="warn" hidden data-key="q"></button>
+        <button id="deflectTap" aria-label="Q" data-key="q"></button>
+        <div id="notice"></div>
+        <div id="subtitle"></div>
+        <div id="skills"></div>
+        <div id="recruits"></div>
+        <div id="tierPick"></div>
+        <div id="wallet"><img src="art/e.png" alt="" /><b id="money">0</b></div>
+        <button id="drawerBtn" aria-expanded="false">
+          <svg><use href="#chevron" /></svg><span data-t="shop">Shop</span>
+        </button>
+        <button id="ringTap" aria-label="E"></button>
+        <div id="quickShop"></div>
+        <div id="tooltip" hidden></div>
+        <aside id="drawer" hidden>
+          <div class="army">
+            <div class="drawerHeading"><span data-t="army">Barracks</span> <b id="occupancy"></b></div>
+            <div id="grid"></div>
+          </div>
+          <div class="stock">
+            <div class="drawerHeading">
+              <span data-t="boosts">Boosts</span><span id="slotInfo"></span>
+            </div>
+            <div id="offers"></div>
+            <div id="inventory"></div>
+            <div id="selection"></div>
+          </div>
+        </aside>
+      </section>
+      <div id="overlay" hidden><section id="panel" role="dialog" aria-modal="true"></section></div>
+      <div id="count" hidden></div>
+    </main>
+    <div id="rotate"><span>↻</span> <b data-t="rotate">Turn your screen to play in landscape</b></div>
+    <!-- No modules fetched via CORS: these factories also work from a local file. -->
+    <script src="src/core/rules.js"></script>
+    <script src="src/core/market.js"></script>
+    <script src="src/core/siege.js"></script>
+    <script src="src/render/canvas.js"></script>
+    <script src="src/render/set.js"></script>
+    <script src="src/render/actors.js"></script>
+    <script src="src/render/stage.js"></script>
+    <script src="src/content.js"></script>
+    <script src="src/audio.js"></script>
+    <script src="src/ui/shop.js"></script>
+    <script src="src/ui/hud.js"></script>
+    <script src="src/ui/panels.js"></script>
+    <script src="src/feedback.js"></script>
+    <script src="src/controller.js"></script>
+    <script src="src/input.js"></script>
+    <script src="src/main.js"></script>
+  </body>
+</html>

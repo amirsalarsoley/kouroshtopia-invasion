@@ -1,0 +1,83 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { readFileSync } = require('node:fs');
+const { runInNewContext } = require('node:vm');
+const source = ['rules', 'market', 'siege']
+  .map((file) => readFileSync(require.resolve(`../Game/src/core/${file}.js`), 'utf8'))
+  .join('\n');
+const { Siege, chart, prices, END } = runInNewContext(`${source}\n;({Siege,...Rules})`);
+
+test('only a fresh Q inside the cyan window reflects feedback, even on cooldown', () => {
+  const g = new Siege();
+  g.advance(48);
+  assert.equal(g.cast('q'), false);
+  g.advance(52.6);
+  assert.ok(g.slow);
+  assert.equal(g.cast('q'), false);
+  const hp = g.hp;
+  g.ready.q = 55;
+  g.advance(53.2);
+  assert.ok(g.cast('q'));
+  assert.equal(g.slow, false);
+  assert.equal(g.cast('q'), false);
+  g.advance(54);
+  assert.equal(g.hp, hp);
+  assert.ok(g.wall < g.maxWall);
+});
+
+test('missed feedback lands once, including when a frame skips the window', () => {
+  const g = new Siege();
+  g.advance(52);
+  const hp = g.hp;
+  g.advance(56);
+  assert.equal(g.hp, hp - 20);
+  assert.equal(g.warning, 0);
+  assert.equal(g.slow, false);
+});
+
+test('persistent boosts sell once across breaches; consumed healing cannot be sold', () => {
+  const g = new Siege();
+  g.shop = [0, 3, 4, 7];
+  g.souls = 100;
+  assert.equal(g.buy(3), false);
+  g.hurt(20, 'guard');
+  assert.ok(g.buy(3));
+  assert.equal(g.sell(3), false);
+  assert.ok(g.buy(0));
+  assert.equal(g.buy(0), false);
+  g.damage(g.wall);
+  assert.ok(g.sell(0));
+  assert.equal(g.sell(0), false);
+  assert.equal(g.souls, 36);
+});
+
+test('guards strike temporary troops, not their barracks', () => {
+  const events = [];
+  const g = new Siege((e) => events.push(e));
+  g.souls = 12;
+  g.hire(0, 0);
+  g.guard();
+  g.advance(12);
+  assert.ok(events.includes('guardStrike'));
+  assert.ok(events.includes('fall'));
+  assert.equal(g.cells[0].type, 0);
+  assert.equal(g.troops[0].start, 12);
+});
+
+test('a focused build can capture the castle and promote a tier V recruit in time', () => {
+  const g = new Siege();
+  for (let b = 0; b < END && !g.outcome; b++) {
+    g.advance(b);
+    if (chart.includes(b)) g.catchNote(b, 150);
+    if (b % 5 === 0) g.cast('q');
+    if (g.warning - b === 1) {
+      g.advance(b + 0.3);
+      g.cast('q');
+    }
+    if (g.souls >= prices[g.unlocked]) g.hire(0, g.unlocked);
+  }
+  assert.equal(g.outcome, 'win');
+  assert.equal(g.layer, 10);
+  assert.equal(g.maxTier, 5);
+  assert.ok(g.hp > 0 && g.b < END);
+});

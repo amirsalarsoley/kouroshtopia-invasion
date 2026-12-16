@@ -1,0 +1,156 @@
+/* Stage container, local fonts, parallax and shared controls. cqw is relative to the 16:9 stage. */
+@font-face {
+  font-family: Cinzel;
+  src: url(../art/cinzel.woff2);
+}
+@font-face {
+  font-family: Band;
+  src: url(../art/rajdhani.woff2);
+}
+@font-face {
+  font-family: Fa;
+  src: url(../art/vazirmatn.woff2);
+}
+* {
+  box-sizing: border-box;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+:root {
+  color-scheme: dark;
+  --gold: #efcb8b;
+  --teal: #91fafa;
+  --brass: #a47641;
+  --plate: linear-gradient(#373039, #100f18 80%);
+  --display: Cinzel, Fa, serif;
+}
+body {
+  background: #08070d;
+  margin: 0;
+  display: grid;
+  place-items: center;
+  height: 100dvh;
+  overflow: hidden;
+  font:
+    600 16px Band,
+    Fa,
+    sans-serif;
+  color: #fff2d3;
+  touch-action: none;
+}
+[hidden] {
+  display: none !important;
+}
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  cursor: pointer;
+  border: 0;
+  padding: 0;
+  touch-action: none;
+  text-shadow: 0 1px 3px #07060a;
+}
+button:hover {
+  filter: brightness(1.25);
+}
+button:active {
+  scale: 0.96;
+}
+button:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 3px;
+}
+button:disabled {
+  cursor: default;
+  filter: saturate(0.25) brightness(0.6);
+}
+svg {
+  width: 1.5em;
+  height: 1.5em;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linejoin: round;
+  fill: none;
+}
+#stage {
+  width: min(100vw, 177.77778dvh);
+  aspect-ratio: 16/9;
+  position: relative;
+  container-type: inline-size;
+  overflow: hidden;
+  isolation: isolate;
+}
+#stage > * {
+  position: absolute;
+  inset: 0;
+}
+#camera {
+  pointer-events: none;
+  transform: scale(1.012);
+}
+#depth {
+  position: absolute;
+  inset: 0;
+  perspective: 90cqw;
+  transform-style: preserve-3d;
+}
+#depth img,
+canvas {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+#city {
+  transform: translateZ(-18cqw) scale(1.23);
+}
+#wings {
+  transform: translateZ(0);
+}
+#shade {
+  background:
+    linear-gradient(#080510cf, transparent 17%, transparent 76%, #0b0810ed 100%),
+    radial-gradient(ellipse, transparent 55%, #09071660);
+  pointer-events: none;
+}
+.home #shade {
+  background:
+    radial-gradient(ellipse 30% 36% at 51% 30%, #0d0a17ed 0%, #100b20a8 51%, transparent 100%),
+    linear-gradient(#090613a8, transparent 25%, transparent 63%, #0b0813b0 82%, #090711f2),
+    radial-gradient(ellipse, transparent 47%, #09041578);
+}
+.utility button,
+#pauseBtn,
+#drawerBtn,
+.small {
+  color: var(--gold);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: var(--plate);
+  border: 0.12cqw solid #ba905d;
+  border-radius: 0.52cqw;
+  box-shadow:
+    inset 0 0 0 0.18cqw #19131d,
+    0 0.22cqw 0.4cqw #100c18aa;
+  padding: 0.6cqw;
+  min-width: 3.55cqw;
+  height: 3.55cqw;
+  font-size: 1.34cqw;
+}
+/* The performance canvas and ring share one zoom; controls stay in screen space. */
+#camera,
+#cues {
+  transform-origin: 50% 70%;
+  transition: scale 0.42s cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+.armyView:not(.home) :is(#camera, #cues) {
+  scale: 1.12;
+}
+.reduced #camera,
+.reduced #cues {
+  transition: none;
+}

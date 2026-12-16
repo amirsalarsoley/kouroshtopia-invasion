@@ -1,0 +1,18 @@
+# Raw reference material, music masters and purchase documents stay local.
+/develop/Music/
+/develop/MoodBoard/*
+!/develop/MoodBoard/Dialouge/
+/develop/*.pdf
+**/license_certificate*
+/Game/art/siege.mp3
+*.zip
+*.7z
+
+# Local tools and OS files
+node_modules/
+.env
+.env.*
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
