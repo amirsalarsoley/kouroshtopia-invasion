@@ -43,6 +43,12 @@ For Mia's attack, `warning` holds an absolute deadline. `Rules.feedback` defines
 4. **Dialogue:** the source is `MoodBoard/Dialouge/KoumanDialouge.md`. Add the two subtitles in `content.js`, save the Persian clip as `Game/art/line<ID>.wav`, and trigger `speak(ID)` from the matching event. If a line is long, allow enough subtitle beats in `audio.js`.
 5. **Art:** both canvases use 1344 × 756 design pixels. The army camera magnifies the world and rhythm cues around the same origin. When moving the capture or deflection target, update the corresponding touch region in `styles/hud.css` for both views.
 
+## Rebuilding the cutouts
+
+With Python 3 and Pillow 10+ installed, run `python develop/SpriteSources/build_rigs.py` from the repository root. This regenerates the eight transparent atlases in `Game/art/`. The game uses the saved WebP files directly.
+
+Trace in the original PNG's pixel coordinates. The generator supersamples the outlines and paints the normally hidden surfaces underneath. Keep Kourosh's neck on the torso, his beard on the head, and the head pivot inside their overlap at `(161, 42)`. Mia's corresponding pivot is `(49, 51)`. Change the outlines and `render/actors.js` pivots together. Inspect both extremes of a heavy beat, a hit, Rage, and the defeat pose; a neutral frame alone won't show exposed edges.
+
 ## Verify a change
 
 Run `node --test tests/siege.test.cjs` from the repository root. The tests load the same core scripts as the game and require no browser dependencies. For UI changes, exercise these paths in a desktop browser and a landscape touch viewport:

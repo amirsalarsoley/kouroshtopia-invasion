@@ -25,34 +25,59 @@ const Actors = (() => {
   function age(scene, action, duration) {
     return clamp(1 - (scene.time - (scene[action] ?? -100)) / duration);
   }
-  function horns(raise, b) {
+  /** Stretch a strip of the original tattoo between two joint centres.
+   * Local +X runs down the limb, so the texture turns with the arm. */
+  function tattoo(x, y, angle, length, radius, forearm = false) {
+    const c = world;
+    c.save();
+    c.translate(x, y);
+    c.rotate(angle);
+    c.lineCap = 'round';
+    // Start the forearm outline past the elbow. Its rounded ink cap would
+    // otherwise draw a dark seam straight through the upper arm.
+    line(c, forearm ? radius : 0, 0, length, 0, '#1a1017', radius * 2 + 3);
+    line(c, 0, 0, length, 0, '#84523f', radius * 2);
+    c.beginPath();
+    c.roundRect(-radius, -radius, length + radius * 2, radius * 2, radius);
+    c.clip();
+    c.scale((length + radius) / 43, radius / 10);
+    c.rotate(-0.66);
+    c.translate(-86, -137);
+    part(rigs.frontman, 2);
+    c.restore();
+  }
+
+  function raisedArm(raise, b) {
+    // Swing out and up on an arc. Linear wrist interpolation used to fold
+    // the forearm into the elbow halfway through the gesture.
+    const angle = 0.66 + 3.88 * raise;
+    // Bend forward towards the viewer during the sweep to keep the fingers
+    // inside the close camera's left edge.
+    const sweep = Math.max(0, -Math.cos(angle)) ** 4;
+    const elbowX = 87 - 43 * raise - 19 * Math.sin(raise * Math.PI) + 37 * sweep,
+      elbowY = 138 - 62 * raise + 30 * sweep;
+    const length = 61 + raise * (9 + 3 * Math.cos(b * Math.PI));
+    tattoo(96, 109, Math.atan2(elbowY - 109, elbowX - 96), Math.hypot(elbowX - 96, elbowY - 109), 12);
+    return { elbowX, elbowY, angle, length };
+  }
+
+  function horns({ elbowX, elbowY, angle, length }) {
     const c = world;
     c.save();
     c.lineCap = 'round';
     c.lineJoin = 'round';
-    const elbowX = 86 - 42 * raise,
-      elbowY = 138 - 71 * raise;
-    const handX = 138 - 105 * raise,
-      handY = 174 - 176 * raise + 3 * Math.cos(b * Math.PI);
-    for (const [stroke, w] of [
-      ['#130e17', 28],
-      ['#754333', 23],
-      ['#c08257', 16],
-    ]) {
-      line(c, 88, 101, elbowX, elbowY, stroke, w);
-      line(c, elbowX, elbowY, handX, handY, stroke, w - 3);
-    }
-    c.translate(handX, handY);
-    c.rotate(Math.atan2(elbowY - handY, elbowX - handX) - Math.PI / 2);
-    // Tattoo, studs and cuff.
-    for (let y = 24; y < 55; y += 9) {
-      line(c, -6, y, 3, y + 6, '#4b3332', 3);
-      line(c, 3, y + 6, 8, y - 1, '#412937', 2);
-    }
+    tattoo(elbowX, elbowY, angle, length - 16, 10, true);
+    c.translate(elbowX + length * Math.cos(angle), elbowY + length * Math.sin(angle));
+    c.rotate(angle + Math.PI / 2);
+    // Studs and cuff.
     c.fillStyle = '#1e1922';
     c.fillRect(-13, 4, 26, 16);
     for (let i = -8; i < 10; i += 8) line(c, i, 9, i, 13, gold, 3);
-    c.fillStyle = '#c08360';
+    const skin = c.createLinearGradient(-16, 0, 13, 0);
+    skin.addColorStop(0, '#724638');
+    skin.addColorStop(0.68, '#cf9370');
+    skin.addColorStop(1, '#93563c');
+    c.fillStyle = skin;
     c.strokeStyle = '#1c101b';
     c.lineWidth = 2.5;
     const hand = new Path2D(
@@ -84,34 +109,31 @@ const Actors = (() => {
     const catchBeat = age(s, 'pluck', 0.31),
       reach = age(s, 'command', 0.4);
     const raise = Math.max(rage, win ? end : 0);
-    const lean =
-      power * (0.026 * sway + 0.044 * bang - 0.066 * hit - 0.07 * parry - 0.03 * summon);
+    const lean = power * (0.026 * sway + 0.069 * bang - 0.066 * hit - 0.07 * parry - 0.03 * summon);
     c.save();
     c.translate(89, 224);
-    part(rigs.frontman, 3, 135, 344, lean * 0.4, 0, 0);
+    part(rigs.frontman, 3, 142, 209, lean * 0.24);
     c.translate(142, 209);
     c.rotate(lean);
     c.scale(1, 1 - (loss ? 0.18 * end : 0) - 0.025 * Math.max(0, pulse) * power);
     c.translate(-142, -209);
+    // Hide the upper arm under the sleeve, then pass the wrist over the guitar.
+    const arm = raise > 0.02 ? raisedArm(raise, b) : null;
     part(rigs.frontman, 0);
-    part(
-      rigs.frontman,
-      1,
-      166,
-      58,
-      bang - 0.36 * raise - 0.42 * hit + 0.21 * reach - 0.18 * summon + 0.62 * (loss ? end : 0),
-      bang * 7,
-      bang * 11 + hit * 4,
-    );
-    if (raise > 0.02) {
+    // Pin the ear to the neck. Let the torso supply translation, and limit
+    // stacked reactions so the jaw cannot rotate through the collar.
+    const nod = bang - 0.33 * raise - 0.39 * hit + 0.18 * reach - 0.18 * summon;
+    const tilt = loss ? nod * (1 - end) + 0.68 * end : nod;
+    part(rigs.frontman, 1, 161, 42, Math.max(-0.81, Math.min(0.68, tilt)));
+    if (arm) {
       glow(c, 29, 18, 89, red, 0.38 * raise);
-      horns(raise, b);
+      horns(arm);
     } else {
       part(
         rigs.frontman,
         2,
-        88,
-        115,
+        97,
+        116,
         0.11 * Math.sin(b * tau * 2) - 0.3 * catchBeat - 0.36 * parry - 0.45 * summon,
       );
     }
@@ -126,18 +148,18 @@ const Actors = (() => {
     c.scale(1, 1 + 0.024 * pulse + 0.04 * attack - 0.13 * flinch - 0.19 * (win ? end : 0));
     c.translate(-48, -127);
     const img = rigs.soloist;
+    // Pivot the microphone arm under the dress at the shoulder rather than
+    // sliding the hand away from the sleeve.
+    part(img, 3, 28, 83, -0.16 * attack + 0.1 * pulse);
     part(img, 0);
-    part(img, 2, 81, 81, -0.06 * sway - 1.48 * attack - 0.67 * flinch - 0.56 * laugh);
+    part(img, 2, 70, 70, -0.06 * sway - 1.48 * attack - 0.67 * flinch - 0.56 * laugh);
     part(
       img,
       1,
-      47,
-      56,
+      49,
+      51,
       -0.08 * sway + 0.27 * flinch + 0.29 * laugh - 0.18 * attack - 0.44 * (win ? end : 0),
-      2 * sway,
-      -3 * attack + 3 * laugh * pulse,
     );
-    part(img, 3, 25, 55, -0.16 * attack + 0.1 * pulse, 2 * sway, -attack * 2);
     c.restore();
   }
   function orb(x, y, color) {
@@ -169,27 +191,29 @@ const Actors = (() => {
     ring(world, 261, 337, 43 + left * 61, g.deflect ? cyan : gold, 3);
     text(world, 'Q', 261, 350, '#fff8dd', 38);
   }
+  // Centre X, hip Y, action pivot X/Y. Keep the pivot within the overlap
+  // shared by the body and action masks in SpriteSources/build_rigs.py.
   const joints = [
-    [35, 52, 47, 31],
-    [32, 57, 35, 34],
-    [31, 52, 40, 47],
-    [31, 57, 22, 40],
-    [32, 63, 37, 39],
-    [43, 61, 33, 46],
+    [34, 55, 50, 29],
+    [23, 59, 29, 37],
+    [31, 55, 41, 43],
+    [30, 53, 26, 49],
+    [31, 64, 38, 36],
+    [49, 63, 36, 48],
   ];
   const rankColor = ['#dfc39b', '#a3e5ff', '#5ff7bc', '#e6a6ff', '#ffd153'];
   function drawUnit(t, x, y, b, moving, fall = 0, height = 105) {
     const c = world,
       img = rigs['rig' + t.type];
     if (!img.naturalWidth) return;
-    const [hip, knee, arm, shoulder] = joints[t.type];
+    const [center, hip, arm, shoulder] = joints[t.type];
     const dir = t.type === 5 ? -1 : 1,
       rank = rankColor[t.tier];
     const phase = b * tau * 1.34 + t.col * 0.94,
       step = moving ? Math.sin(phase) : 0;
     const attack = clamp(1 - (b - t.last) / 0.76),
       hurt = clamp(1 - (b - (t.hitAt ?? -10)) / 0.47);
-    const stride = step * 0.57;
+    const stride = step * 0.42;
     const swing = Math.sin(attack * Math.PI * 1.4);
     c.save();
     c.globalAlpha = clamp(1.5 - fall * 1.6);
@@ -204,24 +228,16 @@ const Actors = (() => {
     );
     c.rotate(dir * (0.117 * swing - 0.14 * hurt - 1.35 * fall));
     c.scale(height / img.naturalHeight, height / img.naturalHeight);
-    c.translate(-hip, -img.naturalHeight);
-    part(img, 2, hip - 7, knee, stride + 0.4 * fall, 0, -Math.max(0, step) * 7);
-    part(img, 3, hip + 8, knee, -stride - 0.38 * fall, 0, Math.min(0, step) * 7);
-    c.translate(hip, knee);
+    c.translate(-center, -img.naturalHeight);
+    part(img, 2, center - 7, hip, stride + 0.4 * fall, 0, -Math.max(0, step) * 4);
+    part(img, 3, center + 7, hip, -stride - 0.38 * fall, 0, Math.min(0, step) * 4);
+    c.translate(center, hip);
     c.rotate(0.049 * Math.sin(phase) + dir * (0.12 * swing - 0.19 * hurt));
     c.scale(1, 1 + 0.021 * Math.cos(phase) - 0.11 * hurt);
-    c.translate(-hip, -knee);
+    c.translate(-center, -hip);
     part(img, 0);
-    const angles = [-1.1, 0.82, -0.86, 0.38, -0.76, -0.96];
-    part(
-      img,
-      1,
-      arm,
-      shoulder,
-      angles[t.type] * swing + 0.18 * step + dir * 0.4 * fall,
-      dir * 7 * swing,
-      -4 * attack,
-    );
+    const angles = [-1.1, 0.67, -0.86, 0.24, -0.76, -0.96];
+    part(img, 1, arm, shoulder, angles[t.type] * swing + 0.13 * step + dir * 0.4 * fall);
     c.restore();
     if (hurt && !fall) glow(c, x, y - height * 0.55, 55, red, hurt * 0.77);
     if (t.type !== 5 && !fall && height > 90) {

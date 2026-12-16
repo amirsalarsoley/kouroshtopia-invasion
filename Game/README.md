@@ -1,4 +1,4 @@
-# Kouroshtopia: Invasion · playable build 0.2.1
+# Kouroshtopia: Invasion · playable build 0.2.2
 
 Extract the folder and open **index.html** in Chrome or Edge. There is no install or build step. To play on a phone, serve this folder on a static web host, open its URL and turn the screen to landscape. For local testing on a trusted Wi-Fi network, run `python -m http.server 8137` from this folder and visit `http://<your-computer-LAN-IP>:8137/` on the phone. Stop the server with Ctrl+C.
 
