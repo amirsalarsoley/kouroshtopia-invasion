@@ -1,6 +1,14 @@
 # Kouroshtopia: Invasion
 
-Open [Game/index.html](Game/index.html) in a desktop browser to play. No install or build step is required. For a local web server use `python -m http.server 8137 --bind 127.0.0.1 --directory Game` and open http://127.0.0.1:8137/.
+**[Play in your browser](https://amirsalarsoley.github.io/kouroshtopia-invasion/)** · Desktop and landscape mobile · English / فارسی
+
+One rock song. Ten castle defenses. Catch souls on the beat, recruit a clockwork army and turn Mia’s attacks against the gate before the last note.
+
+Press **E** as the rings meet. After three catches, press **1** to recruit your first soldier. **B** opens the shop, **W** speeds up your army, and **R** calls down meteors. Save **Q** for the cyan deflection prompt. On a phone, tap the matching controls.
+
+## Run locally
+
+Open [Game/index.html](Game/index.html) in a desktop browser. No install or build step is required. For a local web server use `python -m http.server 8137 --bind 127.0.0.1 --directory Game` and open http://127.0.0.1:8137/.
 
 - [Controls and game files](Game/README.md)
 - [Developer guide](develop/Architecture.md)
@@ -15,3 +23,5 @@ The repository includes an original backing track. To use your licensed copy of 
 ### Testing
 
 Run `node --test tests/siege.test.cjs` with Node.js 20+ to check the combat clock, deflections, trades, reactions and a full simulated siege. The game itself needs no Node.js runtime.
+
+On pushes to `main`, [GitHub Actions](.github/workflows/pages.yml) runs the tests and publishes just `Game/` to GitHub Pages with the original backing track.

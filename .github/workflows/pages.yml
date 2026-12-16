@@ -1,0 +1,43 @@
+name: Test and publish the game
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  game:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: node --test tests/siege.test.cjs
+      - name: Select the public soundtrack
+        run: |
+          test -s Game/art/clockwork.mp3
+          test ! -e Game/art/siege.mp3
+          sed -i '/src="art\/siege.mp3"/d' Game/index.html
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: Game
+
+  publish:
+    needs: game
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
