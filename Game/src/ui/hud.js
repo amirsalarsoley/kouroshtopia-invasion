@@ -17,13 +17,13 @@ function createHud(app) {
     $('skills').innerHTML = ['q', 'w', 'e', 'r']
       .map(
         (k) =>
-          `<button class="skill" data-key="${k}" title="${T(abilityNames[k])}" aria-label="${T(abilityNames[k])}"><img alt="" src="art/${k}.png"><span class="cd"></span><kbd>${k.toUpperCase()}</kbd><small>${cost[k] || ''}</small></button>`,
+          `<button class="skill" data-key="${k}" title="${T(abilityNames[k])}" aria-label="${T(abilityNames[k])}"><img alt="" src="art/${k}.png?v=hd"><span class="cd"></span><kbd>${k.toUpperCase()}</kbd><small>${cost[k] || ''}</small></button>`,
       )
       .join('');
     $('recruits').innerHTML = names
       .map(
         (v, i) =>
-          `<button class="recruit" data-hire="${i}" aria-label="${tr(...v)}" title="${tr(...v)} · ${tr(...roles[i])}"><img alt="" src="art/unit${i}.png"><span>${i + 1}</span><b>12</b></button>`,
+          `<button class="recruit" data-hire="${i}" aria-label="${tr(...v)}" title="${tr(...v)} · ${tr(...roles[i])}"><img alt="" src="art/unit${i}.png?v=hd"><span>${i + 1}</span><b>12</b></button>`,
       )
       .join('');
     save();

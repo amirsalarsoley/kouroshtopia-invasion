@@ -290,6 +290,11 @@
   color: #fff6de;
   unicode-bidi: isolate;
 }
+/* During Rage the hand occupies the space below the health bar. */
+#hud:has(.skill.active) #playerStats {
+  top: auto;
+  bottom: 10.8cqw;
+}
 #receipt {
   top: 10.6%;
   left: 50%;
@@ -321,7 +326,7 @@
   display: inline-block;
   width: 1em;
   height: 1em;
-  background: center / contain no-repeat url(../art/e.png);
+  background: center / contain no-repeat url(../art/e.png?v=hd);
   border-radius: 50%;
   vertical-align: -0.16em;
 }

@@ -155,7 +155,7 @@ const Stage = (() => {
       const on = Math.abs(left) < 0.23;
       c.save();
       c.shadowColor = '#43fff6';
-      c.shadowBlur = on ? 18 : 8;
+      c.shadowBlur = (on ? 18 : 8) * (c.canvas.width / 1344);
       ring(c, x, y, 44, on ? '#ffffff' : '#93f6f3', on ? 5 : 2.5);
       if (left >= 0 && left <= 2) ring(c, x, y, 44 + left * 29, '#b4ffffbe', 2);
       ring(c, x, y, 50, '#ddffff', 3, clamp(1 - left / 2) * tau);
@@ -219,8 +219,7 @@ const Stage = (() => {
     draw(g, home, input, low) {
       const b = home ? performance.now() * 0.00138 : g.b + (this.outro || 0);
       this.time = (b * 60) / BPM;
-      world.clearRect(0, 0, 1344, 756);
-      ui.clearRect(0, 0, 1344, 756);
+      CanvasKit.prepareFrame();
       const shake = low ? 0 : this.force;
       this.force *= 0.76;
       // Keep the timing ring and buttons stationary. Only the scenery recoils.

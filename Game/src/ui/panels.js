@@ -39,7 +39,7 @@ function createPanels(app) {
         Object.keys(help)
           .map(
             (k) =>
-              `<div class="line"><img src="art/${k}.png" alt=""><span><b>${T(abilityNames[k])}</b> · ${help[k]}</span></div>`,
+              `<div class="line"><img src="art/${k}.png?v=hd" alt=""><span><b>${T(abilityNames[k])}</b> · ${help[k]}</span></div>`,
           )
           .join('') +
         `<hr><p>${tr('1–5 recruit. Triples merge. V switches view. B opens the shop. Left-click or tap to buy. Double-click or double-tap a soldier in the barracks to sell. Esc pauses.', '۱ تا ۵ استخدام. سه سرباز ترکیب می‌شوند. V تغییر دوربین و B فروشگاه. برای خرید چپ‌کلیک کن یا لمس کن. برای فروش روی سرباز در سربازخانه دوبار کلیک کن یا دو بار لمس کن. Esc توقف.')}</p>` +

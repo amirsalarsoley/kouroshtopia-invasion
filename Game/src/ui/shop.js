@@ -211,7 +211,7 @@ function createShop(app) {
     $('grid').innerHTML = state.game.cells
       .map(
         (u, i) =>
-          `<button data-slot="${i}" class="cell ${i === state.selected ? 'picked' : ''}" aria-label="${u ? tr(...names[u.type]) + ' ' + tiers[u.tier] : tr('Empty', 'خالی')} ${i + 1}">${u ? `<img src="art/unit${u.type}.png" alt=""><b>${tiers[u.tier]}</b>` : '+'}</button>`,
+          `<button data-slot="${i}" class="cell ${i === state.selected ? 'picked' : ''}" aria-label="${u ? tr(...names[u.type]) + ' ' + tiers[u.tier] : tr('Empty', 'خالی')} ${i + 1}">${u ? `<img src="art/unit${u.type}.png?v=hd" alt=""><b>${tiers[u.tier]}</b>` : '+'}</button>`,
       )
       .join('');
     const touch = matchMedia('(pointer:coarse)').matches;

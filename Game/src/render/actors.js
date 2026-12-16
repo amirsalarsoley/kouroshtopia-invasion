@@ -3,22 +3,31 @@
 const Actors = (() => {
   const { world, tau, clamp, glow, line, ring, text, heavyPart, cyan, red, gold, troopX } = CanvasKit;
   const { tiers } = Rules;
-  // Four aligned cutouts per rig. Coordinates below are local to the source art.
+  // Keep all joint and foot coordinates in the original illustration's units.
+  // Only the source rectangle uses the full resolution of the HD atlas.
   const rigs = {};
   for (const name of ['frontman', 'soloist', 'rig0', 'rig1', 'rig2', 'rig3', 'rig4', 'rig5']) {
-    rigs[name] = new Image();
-    rigs[name].src = `art/${name}.webp`;
+    const image = new Image();
+    const hero = name === 'frontman';
+    const density = hero ? 2 : 4;
+    const rig = { image, cell: 0, width: 0, height: 0 };
+    rigs[name] = rig;
+    image.onload = () => {
+      rig.cell = image.naturalWidth / (hero ? 5 : 4);
+      rig.width = rig.cell / density;
+      rig.height = image.naturalHeight / density;
+    };
+    image.src = `art/${name}.webp?v=hd`;
   }
-  /** Draw one of four equally sized atlas cells around its anatomical pivot.
+  /** Draw one of the equally sized atlas cells around its anatomical pivot.
    * Coordinates are pixels in the original cutout, angles are radians. */
-  function part(img, i, x = 0, y = 0, angle = 0, dx = 0, dy = 0) {
-    const w = img.naturalWidth / 4,
-      h = img.naturalHeight;
-    if (!w) return;
+  function part(rig, i, x = 0, y = 0, angle = 0, dx = 0, dy = 0) {
+    const { image, cell, width, height } = rig;
+    if (!width) return;
     world.save();
     world.translate(x + dx, y + dy);
     world.rotate(angle);
-    world.drawImage(img, i * w, 0, w, h, -x, -y, w, h);
+    world.drawImage(image, i * cell, 0, cell, image.naturalHeight, -x, -y, width, height);
     world.restore();
   }
   /** A one-shot reaction decays from 1 to 0 and stops while the music is paused. */
@@ -36,7 +45,7 @@ const Actors = (() => {
       win = over === 'win',
       loss = !!over && !win;
     const end = clamp((s.outro || 0) * 1.6);
-    const rage = home ? 0 : clamp((g.rage - b) * 3) * clamp((s.time - (s.raised ?? -50)) * 5);
+    const rage = home ? 0 : clamp((g.rage - b) * 2) * clamp((s.time - (s.raised ?? -50)) * 3);
     const hit = age(s, 'wounded', 0.48),
       parry = age(s, 'parried', 0.52);
     const summon = age(s, 'summon', 0.68);
@@ -51,8 +60,9 @@ const Actors = (() => {
     c.rotate(lean);
     c.scale(1, 1 - (loss ? 0.18 * end : 0) - 0.025 * Math.max(0, pulse) * power);
     c.translate(-142, -209);
-    // Hide the upper arm under the sleeve, then pass the wrist over the guitar.
+    // The sleeve swings with the upper arm under the fixed shoulder cap.
     const arm = Horns.lift(c, raise, b, s.low);
+    part(rigs.frontman, 4, Horns.shoulder.x, Horns.shoulder.y, arm?.swing ?? 0);
     part(rigs.frontman, 0);
     // Pin the ear to the neck. Let the torso supply translation, and limit
     // stacked reactions so the jaw cannot rotate through the collar.
@@ -60,7 +70,6 @@ const Actors = (() => {
     const tilt = loss ? nod * (1 - end) + 0.68 * end : nod;
     part(rigs.frontman, 1, 161, 42, Math.max(-0.81, Math.min(0.68, tilt)));
     if (arm) {
-      glow(c, arm.x, arm.y - 91, 72, red, 0.32 * raise);
       Horns.draw(c, arm);
     } else {
       part(
@@ -139,7 +148,7 @@ const Actors = (() => {
   function drawUnit(t, x, y, b, moving, fall = 0, height = 105) {
     const c = world,
       img = rigs['rig' + t.type];
-    if (!img.naturalWidth) return;
+    if (!img.height) return;
     const [center, hip, arm, shoulder] = joints[t.type];
     const dir = t.type === 5 ? -1 : 1,
       rank = rankColor[t.tier];
@@ -161,8 +170,8 @@ const Actors = (() => {
       y - 5 * Math.abs(step) - Math.sin(fall * Math.PI) * 27,
     );
     c.rotate(dir * (0.117 * swing - 0.14 * hurt - 1.35 * fall));
-    c.scale(height / img.naturalHeight, height / img.naturalHeight);
-    c.translate(-center, -img.naturalHeight);
+    c.scale(height / img.height, height / img.height);
+    c.translate(-center, -img.height);
     part(img, 2, center - 7, hip, stride + 0.4 * fall, 0, -Math.max(0, step) * 4);
     part(img, 3, center + 7, hip, -stride - 0.38 * fall, 0, Math.min(0, step) * 4);
     c.translate(center, hip);

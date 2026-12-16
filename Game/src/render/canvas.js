@@ -4,11 +4,33 @@ const CanvasKit = (() => {
   const art = {};
   for (const name of ['runner']) {
     const img = new Image();
-    img.src = `art/${name}.png`;
+    img.src = `art/${name}.png?v=hd`;
     art[name] = img;
   }
   const world = document.getElementById('actors').getContext('2d'),
     ui = document.getElementById('cues').getContext('2d');
+  // The scene and touch regions stay in 1344 × 756 design coordinates.
+  // Allocate up to 2x in each direction, including on high-DPI phones.
+  // Resize only at frame boundaries so a paused game never gets cleared.
+  let density = 0;
+  function prepareFrame() {
+    const pixels = Math.min(innerWidth, (innerHeight * 16) / 9) * devicePixelRatio;
+    // Supersample small displays in half steps; cap the two backing
+    // stores at 2688 × 1512 each even on 4K and high-DPI displays.
+    const next = Math.max(1, Math.min(2, Math.ceil((pixels / 1344) * 4) / 2));
+    if (density !== next) {
+      density = next;
+      for (const ctx of [world, ui]) {
+        ctx.canvas.width = 1344 * density;
+        ctx.canvas.height = 756 * density;
+        ctx.setTransform(density, 0, 0, density, 0, 0);
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+      }
+    }
+    world.clearRect(0, 0, 1344, 756);
+    ui.clearRect(0, 0, 1344, 756);
+  }
   const cyan = '#96ffff',
     gold = '#ffda90',
     red = '#ff7859',
@@ -80,6 +102,7 @@ const CanvasKit = (() => {
   return {
     world,
     ui,
+    prepareFrame,
     cyan,
     gold,
     red,

@@ -43,10 +43,10 @@ R queues a launch and a landing per meteor in `Siege.rain`, one pair per beat. K
 ## Adding events and content
 
 1. **Actions:** decide the outcome in `core/siege.js`, then use `this.emit(name, payload, optionalDetail)`. The simulation needs neither audio nor browser APIs. Handle the presentation in `feedback.js`. Never rely on an animation finishing to deliver damage.
-2. **Poses:** original flat cutouts live in `develop/SpriteSources/`. The transparent WebP atlases are four equal-width cutouts, not four successive frames. `frontman.webp` contains torso, head, strumming arm and lower body; `soloist.webp` contains torso, head, conducting arm and microphone. `rig0`–`rig5` contain core, action limb, left and right legs. For a new pose, record its start at `scene.time`, blend it using `age()`, and clear its timestamp in `controller.resetPoses()`.
+2. **Poses:** original flat cutouts live in `develop/SpriteSources/`. Each WebP atlas contains equal-width body parts. `frontman.webp` contains torso, head, strumming arm, lower body and articulated sleeve at 2× source resolution. `soloist.webp` contains torso, head, conducting arm and microphone; `rig0`–`rig5` contain core, action limb, left and right legs. These smaller rigs use 4× resolution. For a new pose, record its start at `scene.time`, blend it using `age()`, and clear its timestamp in `controller.resetPoses()`.
 3. **Shop:** keep item IDs stable. Add a catalog entry, assign an offer pool and specify whether it enters `owned` or is consumed. Keep eligibility in `canBuy()` so affordability and click behavior agree. Give the same index a target and glyph in `ui/shop.js`. Target tags drive both labels and purchase highlights. Permanent upgrades pay half price on sale.
 4. **Dialogue:** the source is `MoodBoard/Dialouge/KoumanDialouge.md`. Add the two subtitles in `content.js`, save the Persian clip as `Game/art/line<ID>.wav`, and trigger `speak(ID)` from the matching event. If a line is long, allow enough subtitle beats in `audio.js`.
-5. **Art:** both canvases use 1344 × 756 design pixels. The army camera magnifies the world and rhythm cues around the same origin. When moving the capture or deflection target, update the corresponding touch region in `styles/hud.css` for both views.
+5. **Art:** `CanvasKit.prepareFrame()` sizes both canvases up to 2688 × 1512 physical pixels using the viewport and device pixel ratio. Draw in 1344 × 756 design coordinates. The army camera magnifies the world and rhythm cues around the same origin. When moving the capture or deflection target, update the corresponding touch region in `styles/hud.css` for both views.
 
 ### Shop input
 
@@ -56,9 +56,19 @@ The primary pointer button buys an offer or sells an equipped boost immediately.
 
 ## Rebuilding the cutouts
 
-With Python 3 and Pillow 10+ installed, run `python develop/SpriteSources/build_rigs.py` from the repository root. This regenerates the eight transparent atlases in `Game/art/`. The game uses the saved WebP files directly.
+Download the [Real-ESRGAN anime 6B ONNX export](https://huggingface.co/julienkay/Real-ESRGAN-onnx/resolve/1ce5efdac214aba21df96f678ccbb8f823c4ab56/onnx/RealESRGAN_x4plus_anime_6B.onnx) outside the repository. `enhance.py` verifies its SHA-256, restores detail on the intact RGB drawings, then `build_rigs.py` applies the joint masks. The original HUD images and runner are in `develop/SpriteSources/hud/`. Rebuild from the repository root with Python 3.11 and ImageMagick 7:
+
+```sh
+python -m pip install pillow==13.0.0 numpy==2.4.6 onnxruntime==1.32.0
+python -B develop/SpriteSources/build_rigs.py /path/to/RealESRGAN_x4plus_anime_6B.onnx
+magick -background none -density 384 develop/SpriteSources/deflect.svg -resize 256x256 -depth 8 Game/art/q.png
+```
+
+The browser only needs the finished assets in `Game/art/`. When changing atlas dimensions or cell counts, update the corresponding `actors.js` constants and version the script and image URLs together.
 
 Trace in the original PNG's pixel coordinates. The generator supersamples the outlines and paints the normally hidden surfaces underneath. Keep Kourosh's neck on the torso, his beard on the head, and the head pivot inside their overlap at `(161, 42)`. Mia's corresponding pivot is `(49, 51)`. Change the outlines and `render/actors.js` pivots together. Inspect both extremes of a heavy beat, a hit, Rage, and the defeat pose; a neutral frame alone won't show exposed edges.
+
+For the horns gesture, rotate the sleeve and upper arm around `(111, 81)` under the shoulder armor. `Horns.lift()` rotates the resting elbow `(86, 137)` about that point. Both SVGs share the resulting elbow in torso space, using local anchors `(70, 22)` and `(44, 132)`. Check the lift and return during W, plus the win pose, in both cameras.
 
 ## Verify a change
 

@@ -1,12 +1,15 @@
-"""Rebuild the game's four-cell WebP rigs from the original cutouts (Python + Pillow).
+"""Rebuild the game's HD WebP rigs from the original cutouts.
 
 Coordinates are in source pixels. Trace at 4x resolution so diagonal ink lines
 stay smooth. Paint the surfaces behind joints before adding the visible ink:
 adjacent cells must overlap even at the extremes of a pose.
 """
+import argparse
 from pathlib import Path
 
-from PIL import Image, ImageChops, ImageDraw
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
+
+from enhance import Ink
 
 SOURCE = Path(__file__).resolve().parent
 ART = SOURCE.parents[1] / "Game" / "art"
@@ -14,13 +17,13 @@ SCALE = 4
 
 
 class Cutout:
-    def __init__(self, name):
+    def __init__(self, name, enhance):
         original = Image.open(SOURCE / f"{name}.png")
         self.size = original.size
         self.large = tuple(n * SCALE for n in self.size)
         # The source PNGs retain the illustration behind the original alpha.
         # Trace from RGB for details (e.g. the microphone arm) outside that mask.
-        self.ink = original.convert("RGB").resize(self.large, Image.Resampling.BICUBIC)
+        self.ink = enhance(original)
         self.alpha = original.getchannel("A").resize(self.large, Image.Resampling.BICUBIC)
 
     def blank(self):
@@ -36,12 +39,19 @@ class Cutout:
         return layer
 
     def save(self, name, *layers):
-        w, h = self.size
-        atlas = Image.new("RGBA", (4 * w, h))
+        # Kourosh's five-cell atlas stays below 4096 texture pixels.
+        # The smaller performers need extra pixels for the close army view.
+        density = 2 if name == "frontman" else 4
+        w, h = (n * density for n in self.size)
+        atlas = Image.new("RGBA", (len(layers) * w, h))
         for i, layer in enumerate(layers):
             # Direct copy preserves edge alpha. Passing the layer as a second
             # mask here would multiply its alpha twice and introduce pinholes.
-            atlas.paste(layer.resize(self.size, Image.Resampling.LANCZOS), (i * w, 0))
+            if density == SCALE:
+                layer.putalpha(layer.getchannel("A").filter(ImageFilter.GaussianBlur(.55)))
+            else:
+                layer = layer.resize((w, h), Image.Resampling.LANCZOS)
+            atlas.paste(layer, (i * w, 0))
         atlas.save(ART / f"{name}.webp", lossless=True)
 
 
@@ -61,10 +71,18 @@ def oval(image, bounds, color):
     ImageDraw.Draw(image).ellipse(scaled(bounds), color)
 
 
-def frontman():
-    art = Cutout("bard")
-    # The ear and jaw rotate around (161, 42). Leave the neck and both
-    # pauldrons on the torso, right down to the outline beneath the beard.
+def frontman(enhance):
+    art = Cutout("bard", enhance)
+    # Let the articulated plates below the shoulder cap follow the biceps.
+    # Their top edge disappears under the fixed brass rim at any lift angle.
+    sleeve = art.trace([
+        80,110, 85,101, 84,99, 89,91, 86,89, 92,78, 96,71, 101,68,
+        111,70, 120,79, 126,89, 120,99, 116,107, 115,118, 111,121,
+        105,116, 95,111, 86,109,
+    ])
+    stroke(sleeve, [81,110, 86,109, 95,111, 105,116, 111,121], "#150f19", 1.4)
+    # The ear and jaw rotate around (161, 42). Leave the neck and the
+    # upper shoulder caps on the torso, right down to the beard outline.
     head = art.trace([
         150,40, 149,21, 150,14, 155,6, 161,3, 171,1.5, 181,2, 188,5, 197,13,
         200,19, 198,27, 197,39, 194,42, 191,49, 191,55, 189,61, 186,69,
@@ -87,8 +105,12 @@ def frontman():
     polygon(body, [171,61, 177,57, 188,64, 197,73, 186,90, 172,84], "#16131b")
     stroke(body, [173,62, 177,60, 187,67, 193,72], "#b38c54", 2)
     stroke(body, [174,65, 178,63, 185,71, 176,81], "#47404a", 1.4)
+    # Continue the dark coat underneath the sleeve as it swings overhead.
+    polygon(body, [112,77, 129,78, 128,106, 114,128, 111,117, 112,103, 116,91], "#100e17")
+    polygon(body, [115,80, 125,82, 120,99, 113,116, 113,107, 117,94], "#242532")
+    stroke(body, [114,105, 119,96, 116,106, 113,111], "#16141e", 1)
     body.alpha_composite(art.trace([
-        80,110, 85,101, 84,99, 89,91, 86,89, 92,78, 91,69, 97,64, 111,58, 122,55,
+        92,78, 91,69, 97,64, 111,58, 122,55,
         126,50, 132,51, 136,56, 144,48, 147,46, 147,54, 152,62, 158,68,
         155,77, 162,81, 169,82, 173,80, 172,72, 177,72, 184,71, 188,67,
         207,84, 207,98, 210,104, 207,105, 211,123, 216,131, 236,119, 247,118,
@@ -97,7 +119,8 @@ def frontman():
         191,195, 177,196, 170,199, 166,204, 160,218, 151,229, 140,236, 130,239,
         117,238, 104,232, 95,222, 89,209, 87,196, 87,178, 91,167, 98,161,
         116,168, 130,178, 147,188, 154,184, 156,177, 144,169, 130,167, 120,157,
-        114,151, 112,146, 115,134, 111,121, 105,116, 95,111, 86,109,
+        114,151, 112,146, 115,134, 111,121, 115,118, 116,107, 120,99, 122,91,
+        118,87, 113,80, 106,74, 100,71, 96,71,
     ]))
     # The hand normally hides the bridge and the top edge of the guitar.
     # Restore them so raising the horns reveals a finished instrument.
@@ -135,11 +158,11 @@ def frontman():
         0,201, 78,184, 86,178, 86,199, 91,219, 103,233, 119,240, 136,240,
         152,233, 163,220, 172,202, 180,197, 195,195, 201,191, 321,225, 321,368, 0,368,
     ], original=True))
-    art.save("frontman", body, head, arm, legs)
+    art.save("frontman", body, head, arm, legs, sleeve)
 
 
-def soloist():
-    art = Cutout("queen")
+def soloist(enhance):
+    art = Cutout("queen", enhance)
     body = art.blank()
     # Back hair fills the opening between the shoulders even on a hard recoil.
     polygon(body, [30,49, 43,40, 58,39, 68,49, 76,59, 79,68, 78,79, 74,88,
@@ -230,8 +253,8 @@ SOLDIERS = [
 ]
 
 
-def soldier(i, outlines):
-    art = Cutout(f"march{i}")
+def soldier(i, outlines, enhance):
+    art = Cutout(f"march{i}", enhance)
     core, action, left, right = [art.trace(points, original=True) for points in outlines]
     if i == 3:
         # The drums hide the drummer's thighs in the original illustration.
@@ -245,7 +268,11 @@ def soldier(i, outlines):
 
 
 if __name__ == "__main__":
-    frontman()
-    soloist()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("model", type=Path, help="RealESRGAN_x4plus_anime_6B.onnx")
+    enhance = Ink(parser.parse_args().model)
+    frontman(enhance)
+    soloist(enhance)
     for index, outlines in enumerate(SOLDIERS):
-        soldier(index, outlines)
+        soldier(index, outlines, enhance)
+    enhance.hud(SOURCE / "hud", ART)
