@@ -7,22 +7,44 @@ const source = ['rules', 'market', 'siege']
   .join('\n');
 const { Siege, chart, prices, END } = runInNewContext(`${source}\n;({Siege,...Rules})`);
 
-test('only a fresh Q inside the cyan window reflects feedback, even on cooldown', () => {
+test('Q never attacks outside the cyan window and can only deflect once', () => {
   const g = new Siege();
+  assert.equal(g.cast('q'), false);
+  assert.equal(g.wall, g.maxWall);
   g.advance(48);
   assert.equal(g.cast('q'), false);
   g.advance(52.6);
   assert.ok(g.slow);
   assert.equal(g.cast('q'), false);
   const hp = g.hp;
-  g.ready.q = 55;
   g.advance(53.2);
   assert.ok(g.cast('q'));
   assert.equal(g.slow, false);
   assert.equal(g.cast('q'), false);
   g.advance(54);
   assert.equal(g.hp, hp);
-  assert.ok(g.wall < g.maxWall);
+  assert.equal(g.wall, g.maxWall - Math.round(0.08 * g.maxWall));
+  g.advance(60);
+  assert.equal(g.cast('q'), false);
+});
+
+test('Encore survives a missed deflection and amplifies Echo Shield exactly once', () => {
+  const g = new Siege();
+  g.shop = [4, 10];
+  g.souls = 60;
+  assert.ok(g.buy(4));
+  assert.ok(g.buy(10));
+  g.advance(54);
+  assert.equal(g.cast('q'), false);
+  assert.equal(g.wall, g.maxWall);
+  g.advance(101.5);
+  assert.ok(g.cast('q'));
+  assert.equal(g.wall, g.maxWall - Math.round(0.48 * g.maxWall));
+  const wall = g.wall;
+  g.hp = 100;
+  g.advance(149.5);
+  assert.ok(g.cast('q'));
+  assert.equal(g.wall, wall - Math.round(0.16 * g.maxWall));
 });
 
 test('missed feedback lands once, including when a frame skips the window', () => {
@@ -69,7 +91,6 @@ test('a focused build can capture the castle and promote a tier V recruit in tim
   for (let b = 0; b < END && !g.outcome; b++) {
     g.advance(b);
     if (chart.includes(b)) g.catchNote(b, 150);
-    if (b % 5 === 0) g.cast('q');
     if (g.warning - b === 1) {
       g.advance(b + 0.3);
       g.cast('q');

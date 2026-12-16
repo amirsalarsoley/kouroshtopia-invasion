@@ -80,13 +80,12 @@ const Actors = (() => {
     const rage = home ? 0 : clamp((g.rage - b) * 3) * clamp((s.time - (s.raised ?? -50)) * 5);
     const hit = age(s, 'wounded', 0.48),
       parry = age(s, 'parried', 0.52);
-    const cast = age(s, 'castAt', 0.39),
-      summon = age(s, 'summon', 0.68);
+    const summon = age(s, 'summon', 0.68);
     const catchBeat = age(s, 'pluck', 0.31),
       reach = age(s, 'command', 0.4);
     const raise = Math.max(rage, win ? end : 0);
     const lean =
-      power * (0.026 * sway + 0.044 * bang - 0.066 * hit + 0.064 * cast - 0.07 * parry - 0.03 * summon);
+      power * (0.026 * sway + 0.044 * bang - 0.066 * hit - 0.07 * parry - 0.03 * summon);
     c.save();
     c.translate(89, 224);
     part(rigs.frontman, 3, 135, 344, lean * 0.4, 0, 0);
@@ -113,7 +112,7 @@ const Actors = (() => {
         2,
         88,
         115,
-        0.11 * Math.sin(b * tau * 2) - 0.3 * catchBeat - 0.68 * cast - 0.36 * parry - 0.45 * summon,
+        0.11 * Math.sin(b * tau * 2) - 0.3 * catchBeat - 0.36 * parry - 0.45 * summon,
       );
     }
     c.restore();

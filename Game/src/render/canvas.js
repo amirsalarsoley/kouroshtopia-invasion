@@ -2,7 +2,7 @@
 /** Shared 1344 × 756 coordinates, two transparent drawing surfaces, and drawing primitives. */
 const CanvasKit = (() => {
   const art = {};
-  for (const name of ['runner', 'q', 'r']) {
+  for (const name of ['runner', 'r']) {
     const img = new Image();
     img.src = `art/${name}.png`;
     art[name] = img;

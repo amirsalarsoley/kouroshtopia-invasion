@@ -185,11 +185,6 @@ const Stage = (() => {
           ring(c, x, f.y, 22 + 77 * p, f.color, 5 * (1 - p));
           c.restore();
           glow(c, x, f.y, 96, f.color, 0.66 * (1 - p));
-        } else if (f.kind === 'rock') {
-          const x = 348 + p * (f.x - 348),
-            y = 360 + (f.y - 360) * p - 186 * Math.sin(Math.PI * p);
-          glow(c, x, y, 41, gold, 0.42);
-          sprite(c, 'q', x, y + 16, 30, 30, p * 7);
         } else if (f.kind === 'attack') {
           const x = f.x + (f.tx - f.x) * p,
             y = f.y + (f.ty - f.y) * p - 24 * Math.sin(p * Math.PI);

@@ -16,7 +16,7 @@ const Siege = (() => {
       this.wall = walls[0];
       this.entered = 0;
       this.panels = 0;
-      this.ready = { q: 0, w: 0, r: 0 };
+      this.ready = { w: 0, r: 0 };
       this.rage = 0;
       this.road = 0;
       this.warning = 0;
@@ -115,26 +115,22 @@ const Siege = (() => {
       this.emit('dismiss');
     }
     cast(key) {
-      // A fresh Q press in the bright part of the incoming arc bypasses Throw Rock's cooldown.
-      if (key === 'q' && this.warning) {
+      // Q is a reaction, not a cooldown ability. Only a live cyan window accepts it.
+      if (key === 'q') {
         if (!this.deflect) return false;
         this.emit('deflect', this.warning - this.b);
         this.warning = 0;
         this.panels = 0;
-        this.ready.q = this.b + cooldown.q;
-        this.damage(this.maxWall * (this.owned.has(4) ? 0.16 : 0.08));
+        const reflected = this.maxWall * (this.owned.has(4) ? 0.16 : 0.08);
+        this.damage(reflected * (this.encore ? 3 : 1));
+        this.encore = false;
         return true;
       }
       if (this.outcome || !(key in this.ready) || this.ready[key] > this.b) return false;
       if (this.souls < cost[key]) return false;
       this.souls -= cost[key];
       this.ready[key] = this.b + cooldown[key];
-      if (key === 'q') {
-        this.emit('rock');
-        this.panels = 0;
-        this.damage((8 + this.layer * 2) * (this.encore ? 3 : 1));
-        this.encore = false;
-      } else if (key === 'w') {
+      if (key === 'w') {
         this.rage = this.b + (this.owned.has(6) ? 16 : 12);
         this.emit('rage');
       } else {

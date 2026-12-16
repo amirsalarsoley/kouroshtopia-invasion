@@ -24,8 +24,8 @@ function createPanels(app) {
           'وقتی روح به حلقه گیتار رسید بزن. با روح‌ها سرباز بخر.',
         ),
         q: tr(
-          'Throw a rock. When time slows, wait for cyan and press Q to reflect Mia’s attack.',
-          'سنگ پرتاب کن. در صحنه آهسته وقتی فیروزه‌ای شد با Q حمله را دفع کن.',
+          'When Mia attacks, wait for the cyan prompt in slow motion. Press Q once to deflect.',
+          'وقتی میا حمله کرد، در صحنه آهسته منتظر علامت فیروزه‌ای بمان و یک بار Q بزن.',
         ),
         w: tr('36 souls · Double attack speed for 8 seconds.', '۳۶ روح · ۸ ثانیه سرعت دوبرابر'),
         r: tr(

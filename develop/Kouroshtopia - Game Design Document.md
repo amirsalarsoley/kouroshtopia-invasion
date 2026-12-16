@@ -7,7 +7,7 @@ Kourosh has one song to capture Mia’s castle. Every time the violet gate flash
 ![Kourosh with guitar](MoodBoard/Kourosh/images%20%281%29.jpg)
 ![Mia with drums](MoodBoard/Mia/images%20%283%29.jpg)
 
-**The player fantasy.** Start as one guitarist throwing rocks at an enormous gate. By the last riff, the player is conducting an army, answering Mia’s attacks and bringing the roof down on her stage.
+**The player fantasy.** Start as one guitarist calling souls through the portal. By the last riff, the player is conducting an army, answering Mia’s attacks and bringing the roof down on her stage.
 
 **Agreed direction.** A single-player, side-view rhythm siege. One 3:36 song, ten defenses, a 4×4 barracks, five soldier types, automatic triple merges, four live shop offers and four abilities. Survive both guards and Mia’s attacks. PC and landscape mobile. Persian voices, Persian and English interfaces.
 
@@ -25,14 +25,14 @@ Kourosh holds the left edge. Mia watches from a balcony on the right. Troops mar
 
 1. **Read the gate.** A violet flash announces a runner. Press **E** when the runner meets Kourosh’s ring. Each successful capture pays immediately.
 2. **Build the march.** Buy a barracks for a soldier type. It keeps sending troops. Buy matching copies to promote it, or diversify to survive the next defense.
-3. **Answer Mia.** The army intercepts guards automatically. Watch Mia’s microphone climb toward its peak. Spend **Q** to cut her off or accept the hit and keep attacking the wall.
+3. **Answer Mia.** The army intercepts guards automatically. When Mia attacks, wait for the cyan prompt and press **Q** to turn the hit against the wall.
 4. **Break through.** Each breach reveals a new defense, increases income and refreshes the shop. Soldiers already on the bridge keep moving. The music never stops for shopping.
 
 ### The first 22 seconds
 
 | Song time | What happens | What the player learns |
 |---|---|---|
-| 0:00 | Kourosh starts alone with 100 HP, zero souls and all abilities learned. Q is ready. | A free rock chips the first gate. |
+| 0:00 | Kourosh starts alone with 100 HP and zero souls. The Q shield is dim. | Watch the guitar ring for the first catch. |
 | 0:01.33 | The portal flashes. The first resident starts running. | The ring previews where to look. |
 | 0:02.67–0:05.33 | Press E three times, about 1.33 seconds apart. At four souls each, that buys the first 12-soul recruit. | The first purchase comes from playing the song. |
 | 0:08–0:16 | A first-row barracks bought on time dispatches at 0:08. The soldier reaches the fight at 0:10.67. | Recruiting once creates a lasting source of troops. |
@@ -77,13 +77,13 @@ One fresh press can claim one target. Holding E never repeats. Stray taps pay no
 
 ## 03 / Kourosh versus Mia
 
-> Q is the only free attack. Seeing Mia raise the microphone just as Q becomes ready should make the player hesitate.
+> Q is a timed reaction. Mia’s wind-up tells the player to get ready; the cyan flash tells them to press.
 
 ### Kourosh’s four abilities
 
 | Key and name | Souls | Recharge | Proposed effect |
 |---|---|---|---|
-| **Q · Throw Rock** | Free | 4 beats / 2.67 s | Hit the active defense for 10 damage at layer 1, plus 2 per later layer. During Mia’s wind-up the rock interrupts her instead. |
+| **Q · Deflect** | Free | Only during the cyan window | Block Mia’s hit, clear any glass panels and deal 8% of the active defense’s maximum HP. |
 | **E · Abduct Souls** | Earns souls | One tap per runner | Claim the resident crossing the ring. No aiming or cooldown beyond the timing rule. |
 | **W · Scream Rage** | 36 | 32 beats / 21.33 s | Double the attack speed of all active and arriving soldiers for 12 beats (8 s). Their march and deployment rates stay the same. |
 | **R · Meteorite Rainfall** | 96 | 64 beats / 42.67 s | Four impacts one beat apart, starting immediately. Each deals 6% of the targeted layer’s maximum HP and strikes every active guard for 20 damage. |
@@ -96,9 +96,9 @@ Spawn a guard on beat 24 and every 16 beats thereafter through beat 312. Guards 
 
 ### Threat two · Mia’s feedback attack
 
-On beats **48, 96, 144, 192, 240, 276 and 306**, Mia lifts her microphone. Six segments on a red waveform light up over six beats. A Q during this warning silences the attack. Otherwise Kourosh takes **20 damage** at the end. The warning is longer than Q’s normal recharge, so an attentive player always has a chance.
+On beats **48, 96, 144, 200, 240, 276 and 312**, Mia lifts her microphone. Each attack lands six beats later. Music and combat slow to half speed for the last 1.5 beats. Press Q once during the final 0.95 beat to deflect. An early press does nothing; holding the key does not trigger a deflection. A missed attack costs **20 HP**.
 
-**Readable under pressure.** Mia’s warning travels along the top of the frame. E stays at the lower capture ring. A crossed microphone replaces Q’s rock icon while an interrupt is possible. Stuns, flashes and camera movement never hide either cue. An active wind-up follows Mia to the next balcony if a layer breaks.
+**Readable under pressure.** Mia’s warning starts at the top of the frame. E stays at the capture ring. The shield lights up when the prompt turns cyan. Tap the shield or the prompt on mobile. An active wind-up follows Mia to the next balcony if a layer breaks.
 
 **A real choice:** with 102 souls and a full road, R leaves six souls. A tier-three recruit costs 80 and keeps marching for the rest of the run. W costs 36 and can double the output of soldiers already at the gate. The answer should change with the time left.
 
@@ -185,12 +185,12 @@ Roll four different boosts when the run begins and on entry to each new layer. D
 
 | Ability boost | Cost | Effect for the rest of the run |
 |---|---|---|
-| **Echo Stone** | 40 | A successful Q interrupt also deals normal rock damage to the wall. |
+| **Echo Shield** | 40 | Double reflected damage to 16% of the wall’s maximum HP. |
 | **Glass Pick** | 52 | Every fourth successful E grants 3 additional souls. Misses do not reset the count. |
 | **Overdrive Valve** | 56 | Extend W by four beats, from 12 to 16. |
 | **Red Comet** | 64 | Add a fifth R impact one beat after the fourth. Same target and damage rules. |
 
-**Repeat draws:** remove owned permanent upgrades. When a category has fewer than two cards left, fill its gaps with repeatable offers in order. Army: **Road Crew** (28 souls, +15% soldier damage for 16 beats). Abilities: **Soundcheck** (28 souls, subtract eight beats from remaining W and R cooldowns, minimum zero), then **Encore** (20 souls, triple the next Q wall hit). Repeat purchases refresh a pending effect rather than stacking it.
+**Repeat draws:** remove owned permanent upgrades. When a category has fewer than two cards left, fill its gaps with repeatable offers in order. Army: **Road Crew** (28 souls, +15% soldier damage for 16 beats). Abilities: **Soundcheck** (28 souls, subtract eight beats from remaining W and R cooldowns, minimum zero), then **Encore** (20 souls, triple the next successful deflection). Encore remains charged until a successful deflection and cannot be bought again while charged.
 
 ## 07 / Ten layers, one castle
 
@@ -202,12 +202,12 @@ Roll four different boosts when the run begins and on entry to each new layer. D
 |---|---|---|---|
 | 01 | **The Violet Gate** | 90 | The portal splits down the middle. Teach E and the first purchase. |
 | 02 | **Iron Choir** | 200 | A row of metal singers reveals the next scheduled guard’s arrival with a three-beat chant. |
-| 03 | **Glass Rampart** | 420 | Three glass panels absorb the first three soldier strikes. Q shatters all remaining panels and still damages the wall. |
+| 03 | **Glass Rampart** | 420 | Three glass panels absorb the first three soldier strikes. A successful deflection shatters all remaining panels and still damages the wall. |
 | 04 | **The Foundry** | 750 | Unlock tier II. One bonus guard emerges from the furnace four beats after entry. |
 | 05 | **The Bell Tower** | 1,050 | A bell warns of a 5% repair after 24 beats here. Break the wall before it rings. Only one repair. |
 | 06 | **Twin Turrets** | 1,400 | The first scheduled guard on this layer brings a second guard. The Marshal can hit both. |
 | 07 | **The Engine Room** | 1,900 | Unlock tier III. Vents expose the core for the first eight beats, boosting soldier damage by 25%. |
-| 08 | **Mirror Gallery** | 2,450 | Start with six glass panels. A single Q can clear them, unless Mia is winding up. |
+| 08 | **Mirror Gallery** | 2,450 | Start with six glass panels. Soldier strikes clear one each; a successful deflection clears them all. |
 | 09 | **The Black Spire** | 3,100 | One extra guard at entry; one more eight beats later. The red roof collapses to reveal Mia’s stage. |
 | 10 | **Mia’s Last Encore** | 3,800 | Mia steps up to a cathedral organ. At half HP the pipes burst, two guards emerge and the gate becomes a concert stage. |
 
@@ -248,7 +248,7 @@ Roll four different boosts when the run begins and on entry to each new layer. D
 | English label | Persian label | Display rule |
 |---|---|---|
 | Souls | روح‌ها | Keep the count next to the soul icon. |
-| Throw Rock | پرتاب سنگ | Show the Q key separately. |
+| Deflect | دفع حمله | Show the Q key separately. |
 | Abduct Souls | ربودن روح‌ها | Keep the E cue clear of subtitles. |
 | Scream Rage | فریاد خشم | Show duration around the button. |
 | Meteorite Rainfall | بارش شهاب‌سنگ | Show cost even during recharge. |
@@ -273,7 +273,7 @@ Use shaped right-to-left Persian text and mirrored menu alignment. Preserve batt
 
 | Event | Sound and particles | Camera |
 |---|---|---|
-| Q / interrupt | Stone crack and grit; a clipped squeal on an interrupt. | Two-pixel kick, 60 ms. |
+| Q / deflect | Rising chime and heavy impact. | Cyan shockwave and a short camera kick. |
 | E | A pitched pluck and a cyan ribbon into the wallet. | Ring contracts. No shake. |
 | W / merge | Vocal growl and steam; a rising three-note chord on merge. | One short push on W. |
 | R / breach | Low drum impact, ember trails and window fragments. | Four-pixel pulses; eight pixels on a breach, 160 ms maximum. |

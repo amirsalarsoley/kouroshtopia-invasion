@@ -20,16 +20,6 @@ function createFeedback(app) {
     const fx = scene;
     fx.time = (state.game.b * 60) / BPM;
     switch (name) {
-      case 'rock': {
-        const x = 1124,
-          y = 512;
-        fx.castAt = fx.time;
-        fx.effect('rock', 0.25, { x, y });
-        fx.shake(4);
-        fx.burst(x, y, gold, 15);
-        impact();
-        break;
-      }
       case 'deflect': {
         const [x, y] = feedbackPosition(a);
         fx.parried = fx.time;

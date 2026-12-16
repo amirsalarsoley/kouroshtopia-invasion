@@ -90,14 +90,17 @@ function createHud(app) {
     for (const el of $('skills').children) {
       const key = el.dataset.key;
       if (key === 'e') continue;
-      const remaining =
-        key === 'q' && state.game.warning ? 0 : Math.max(0, state.game.ready[key] - state.game.b);
+      if (key === 'q') {
+        el.disabled = !state.game.deflect;
+        el.classList.toggle('counter', state.game.deflect);
+        continue;
+      }
+      const remaining = Math.max(0, state.game.ready[key] - state.game.b);
       const cd = el.querySelector('.cd'),
         label = remaining ? String(Math.ceil((remaining * 60) / BPM)) : '';
       if (cd.textContent !== label) cd.textContent = label;
       if (remaining) cd.style.setProperty('--left', `${(remaining * 100) / cooldown[key]}%`);
       el.classList.toggle('unpaid', state.game.souls < cost[key]);
-      el.classList.toggle('counter', key === 'q' && state.game.deflect);
       el.classList.toggle('active', key === 'w' && state.game.rage > state.game.b);
     }
     if (state.menuOpen)

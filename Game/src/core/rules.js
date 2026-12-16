@@ -12,8 +12,8 @@ const Rules = (() => {
     open: 0.95,
     rate: 0.5,
   };
-  const cost = { q: 0, w: 36, r: 96 };
-  const cooldown = { q: 4, w: 32, r: 64 };
+  const cost = { w: 36, r: 96 };
+  const cooldown = { w: 32, r: 64 };
   // Even beats plus seven double-time passages. Each target is judged exactly once.
   const chart = Array.from({ length: 158 }, (_, i) => 4 + i * 2);
   for (const start of [32, 64, 160, 192, 256, 288, 304]) {
@@ -31,13 +31,13 @@ const Rules = (() => {
     [36, 'Velvet Banners', '+25% guard damage', 'پرچم مخملی', '۲۵٪ آسیب بیشتر به نگهبان'],
     [48, 'Rush Tickets', 'March one beat faster', 'شتاب', 'یک ضرب زودتر برس'],
     [44, 'Spare Heart', 'Restore 20 HP', 'قلب اضافه', '۲۰ جان بازیابی کن'],
-    [40, 'Echo Stone', 'Double deflect damage', 'سنگ پژواک', 'آسیب دفع دو برابر'],
+    [40, 'Echo Shield', 'Double deflect damage', 'سپر پژواک', 'آسیب دفع دو برابر'],
     [52, 'Glass Pick', '+3 souls every fourth catch', 'مضراب شیشه‌ای', 'هر چهار شکار، ۳ روح بیشتر'],
     [56, 'Overdrive Valve', 'Rage lasts 4 more beats', 'دریچه خشم', '۴ ضرب خشم بیشتر'],
     [64, 'Red Comet', 'One extra meteor', 'دنباله‌دار سرخ', 'یک شهاب بیشتر'],
     [28, 'Road Crew', '+15% damage for 16 beats', 'گروه جاده', '۱۵٪ قدرت برای ۱۶ ضرب'],
     [28, 'Soundcheck', 'Reduce W and R by 8 beats', 'تست صدا', '۸ ضرب شارژ سریع‌تر'],
-    [20, 'Encore', 'Triple next rock damage', 'اجرای دوباره', 'آسیب سنگ بعدی سه برابر'],
+    [20, 'Encore', 'Triple next deflect damage', 'اجرای دوباره', 'آسیب دفع بعدی سه برابر'],
   ];
 
   return { BPM, END, chart, prices, tiers, walls, powers, boosts, feedback, cost, cooldown };

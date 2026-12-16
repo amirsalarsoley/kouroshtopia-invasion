@@ -111,8 +111,9 @@ function createController(app) {
       opt.close = !opt.close;
       cameraMode();
       save();
-    } else if (key === 'q' && state.game.warning && !state.game.deflect) {
-      pop(tr('Wait for cyan', 'صبر کن'), 655, 235, gold, 22);
+    } else if (key === 'q') {
+      if (!state.game.cast('q') && state.game.warning)
+        pop(tr('Wait for cyan', 'صبر کن'), 655, 235, gold, 22);
     } else if (key === 'b') {
       state.menuOpen = !state.menuOpen;
       state.selected = -1;
@@ -164,7 +165,6 @@ function createController(app) {
     for (const key of [
       'wounded',
       'parried',
-      'castAt',
       'summon',
       'pluck',
       'command',

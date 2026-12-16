@@ -1,4 +1,4 @@
-# Kouroshtopia: Invasion · playable build 0.2
+# Kouroshtopia: Invasion · playable build 0.2.1
 
 Extract the folder and open **index.html** in Chrome or Edge. There is no install or build step. To play on a phone, serve this folder on a static web host, open its URL and turn the screen to landscape. For local testing on a trusted Wi-Fi network, run `python -m http.server 8137` from this folder and visit `http://<your-computer-LAN-IP>:8137/` on the phone. Stop the server with Ctrl+C.
 
@@ -9,7 +9,7 @@ Take all ten layers before the music ends. Guards that get past the army cost 15
 | Key | Touch equivalent | Action |
 |---|---|---|
 | E | Guitar ring or cyan soul | Catch the runner as the rings meet. Perfect and Good give the same souls. |
-| Q | Stone or slow-motion prompt | Normally throw a rock. When Mia attacks, wait for **DEFLECT NOW** and press once. A successful deflection prevents 20 damage and returns 8% of the wall's maximum HP as damage. |
+| Q | Shield or slow-motion prompt | When Mia attacks, wait for **DEFLECT NOW** and press once. A successful deflection prevents 20 damage and returns 8% of the wall's maximum HP as damage. |
 | W | Scream | Spend 36 souls to double attack speed. |
 | R | Meteor | Spend 96 souls on a meteor shower. |
 | 1–5 | Recruit portraits | Buy a barracks. Three of the same type and tier merge automatically. |
@@ -21,7 +21,7 @@ Start with three catches and buy a Piston Punk. Each row sends a wave every eigh
 
 The right-hand bar lights up for affordable items. Hover to inspect, **right-click to buy** and **left-click to sell** an equipped, permanent boost for half price. Open B to see owned boosts from earlier layers. Tap a card on touch screens to perform its displayed action. Instant and temporary bonuses are consumed on purchase. Gold means army, pink means health, and ability cards name the affected key.
 
-Slow motion affects the track and battle together. The first warning begins at 0:32 of song time. During the final second of slow motion the prompt turns cyan. A rock on cooldown never blocks a deflection.
+Slow motion affects the track and battle together. The first warning begins at 0:32 of song time. Q is only active while the prompt is cyan. Echo Shield doubles reflected damage. Encore triples the next successful deflection, even if you miss an earlier one.
 
 If you consistently tap late, increase **Input delay** in Settings. For an easier start enable the wider catch window. The language button switches the interface between English and Persian. Dialogue is in Persian with localized subtitles.
 

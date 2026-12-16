@@ -30,14 +30,14 @@ function createText(app) {
     ['Last Encore', 'آخرین اجرا'],
   ];
   const hints = [
-    ['E on beat · Q on the cyan flash', 'با ضرب E بزن · وقتی فیروزه‌ای شد Q بزن'],
+    ['E on beat · Recruit at 12 souls', 'با ضرب E بزن · با ۱۲ روح سرباز بخر'],
     ['Your army intercepts guards', 'سربازان جلوی نگهبان‌ها را می‌گیرند'],
-    ['Q breaks the glass shields', 'با Q شیشه‌ها را بشکن'],
+    ['Troops break the glass shields', 'سربازها سپرهای شیشه‌ای را می‌شکنند'],
     ['Tier II unlocked · extra guard', 'سطح II باز شد · نگهبان اضافه'],
     ['Break it before the bell repairs it', 'قبل از تعمیر، ناقوس را بشکن'],
     ['Two guards march together', 'دو نگهبان با هم می‌آیند'],
     ['Tier III unlocked · exposed core', 'سطح III باز شد · هسته بی‌دفاع است'],
-    ['Q shatters six mirrors', 'با Q شش آینه را بشکن'],
+    ['Six mirrors absorb the first six hits', 'شش آینه شش ضربه اول را جذب می‌کنند'],
     ['Guard reinforcements incoming', 'نیروی کمکی در راه است'],
     ['Last defense · bring it down!', 'آخرین دفاع را بشکن!'],
   ];
@@ -55,7 +55,7 @@ function createText(app) {
     resume: ['Resume', 'ادامه'],
     pause: ['Paused', 'توقف'],
     restart: ['Restart', 'شروع دوباره'],
-    rock: ['Rock / Deflect · Q', 'سنگ / دفع · Q'],
+    deflect: ['Deflect · Q', 'دفع حمله · Q'],
     capture: ['Abduct Souls · E', 'ربودن روح‌ها · E'],
     scream: ['Scream Rage · W', 'فریاد خشم · W'],
     rain: ['Meteorite Rainfall · R', 'بارش شهاب‌سنگ · R'],
@@ -84,7 +84,7 @@ function createText(app) {
       'کوروش: چیزی نیست، چیزی نیست، تحت کنترله!',
     ],
   };
-  const abilityNames = { q: 'rock', e: 'capture', w: 'scream', r: 'rain' };
+  const abilityNames = { q: 'deflect', e: 'capture', w: 'scream', r: 'rain' };
 
   return { tr, T, names, roles, forts, hints, lines, abilityNames };
 }
