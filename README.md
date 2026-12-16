@@ -18,7 +18,9 @@ Open [Game/index.html](Game/index.html) in a desktop browser. No install or buil
 
 ### Audio and local references
 
-The repository includes an original backing track. To use your licensed copy of **Extreme Metal Power Up** locally, copy the full-length MP3 to `Game/art/siege.mp3`. This file, `develop/Music/` (including the certificate), raw reference photos, design PDFs and release ZIPs are ignored by Git. Keep a separate backup of the local originals. Only serve the `Game/` directory when testing.
+The browser version plays [**Iron Refrain**](Game/art/clockwork.mp3), an original 3:36 metal instrumental with double-tracked guitars, bass and double-kick drums. [Score, production notes and credits](develop/Audio/README.md). Drum samples provided by DrumGizmo.org.
+
+To use your licensed copy of **Extreme Metal Power Up** locally, copy the full-length MP3 to `Game/art/siege.mp3`. This file, `develop/Music/` (including the certificate), raw reference photos, design PDFs and release ZIPs are ignored by Git. Keep a separate backup of the local originals. Only serve the `Game/` directory when testing.
 
 ### Testing
 

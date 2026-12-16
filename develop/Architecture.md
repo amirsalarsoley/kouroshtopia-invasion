@@ -12,6 +12,7 @@
 | Start, pause, four-beat count-in, retry, input calibration | `controller.js` |
 | Keyboard, mouse and touch routing | `input.js` |
 | Sound effects, track speed, voice ducking, volume | `audio.js` |
+| Public metal score and offline mix | [Audio production notes](Audio/README.md) |
 | English/Persian copy and voice ID mapping | `content.js` |
 | Simulation event → sound, particles, pose or subtitle | `feedback.js` |
 | Canvas primitives and positioning, projected stage geometry | `render/canvas.js`, `render/set.js` |
