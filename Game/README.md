@@ -34,6 +34,7 @@ If you consistently tap late, increase **Input delay** in Settings. For an easie
 - `src/ui/` and `styles/`: HUD, shop, menus and touch layout.
 - `src/main.js`: wires the game together. See the [developer guide](../develop/Architecture.md) for module boundaries, timing and extension examples.
 - `art/`: adapted artwork from the approved gameplay concept and locally synthesized Persian dialogue from the supplied Kouman notes. Voice clips use Piper's `fa_IR-amir-medium` and `fa_IR-ganji-medium` models, with pitch and room effects. They are not recordings of the creators.
-- Music: local `art/siege.mp3` takes priority. If absent, the browser uses **Iron Refrain** (`art/clockwork.mp3`), a 3:36 stereo metal instrumental at 90 BPM.
+- The menu loops **Before the Breach** (`art/menu.mp3`). If the browser blocks autoplay, choose **Play music** or tap the menu to hear it. The Music slider and mute setting apply to both tracks.
+- Battle music: local `art/siege.mp3` takes priority. If absent, the browser uses **Iron Refrain** (`art/clockwork.mp3`), a 3:36 stereo metal instrumental at 90 BPM.
 - **Drum samples provided by DrumGizmo.org**. [MuldjordKit](https://drumgizmo.org/wiki/doku.php?id=kits:muldjordkit) by Lars Muldjord and the DrumGizmo team, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). SFZ port by kinwie, stereo one-shots by [Intuzu / Audizer](https://audizer.com/free-drum-kits/muldjord-kit/), sequenced, pitch-varied, EQ'd and mixed for this track. Guitar samples: Karoryfer Samples, Black and Green Guitars. Cabinet responses: Jester Dyne Productions, Brutal Pack.
 - Cinzel, Rajdhani and Vazirmatn font licenses are included alongside the font files.

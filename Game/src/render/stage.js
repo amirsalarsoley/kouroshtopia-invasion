@@ -52,10 +52,10 @@ const Stage = (() => {
         });
       }
     }
-    lights(b, active, low) {
-      const pulse = low ? 0 : 0.5 + 0.5 * Math.cos(b * tau);
+    lights(b, active, low, beat) {
+      const pulse = low ? 0 : 0.5 + 0.5 * Math.cos(beat * tau);
       const c = world;
-      Concert.lights(b, active, low);
+      Concert.lights(b, active, low, pulse);
       glow(c, 1134, 500, 122, violet, 0.1 + pulse * 0.12);
       if (low) b = 0;
       glow(c, 113, 389, 57, '#ff9443', 0.25 + 0.08 * Math.sin(10 * b));
@@ -193,7 +193,10 @@ const Stage = (() => {
       c.globalAlpha = 1;
     }
     draw(g, home, input, low) {
-      const b = home ? performance.now() * 0.00138 : g.b + (this.outro || 0);
+      // Keep the city moving continuously across menu loops and autoplay
+      // unlocks. Only the performers and light pulses follow the menu track.
+      const b = home ? (performance.now() * BPM) / 60000 : g.b + (this.outro || 0);
+      const beat = home ? input : b;
       this.time = (b * 60) / BPM;
       CanvasKit.prepareFrame();
       const shake = low ? 0 : this.force;
@@ -212,8 +215,8 @@ const Stage = (() => {
       flywheel(991, 693, 54, low ? 0 : -b * 0.11);
       Concert.portal(b, g?.outcome === 'win', low);
       if (!home && g.outcome !== 'win') gate(g, b, low);
-      this.actors(g, b, home);
-      this.lights(b, !home, low);
+      this.actors(g, beat, home);
+      this.lights(b, !home, low, beat);
       if (!home) {
         if (!g.outcome) this.runners(g, input);
         this.drawFX();

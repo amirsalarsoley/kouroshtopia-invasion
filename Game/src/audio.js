@@ -3,7 +3,40 @@
 function createMixer(app) {
   const { state, opt, song, $ } = app;
   const dialogue = $('dialogue');
+  const menu = $('menuSong');
   const { tr, T, lines } = app.text;
+  let menuBlocked = false;
+  function soundButton() {
+    const blocked = menuBlocked && !opt.mute && opt.music > 0;
+    const button = $('soundBtn');
+    const label = blocked ? tr('Play music', 'پخش موسیقی') : T(opt.mute ? 'unmute' : 'mute');
+    const icon = blocked ? 'play' : opt.mute ? 'silent' : 'sound';
+    button.innerHTML = `<svg><use href="#${icon}"/></svg>${blocked ? label : ''}`;
+    button.ariaLabel = label;
+  }
+  // Keep the menu loop independent of the combat clock and its speed changes.
+  function syncMenuMusic() {
+    menu.volume = opt.music / 100;
+    if (state.mode !== 'home' || document.hidden || opt.mute || !opt.music) {
+      menu.pause();
+    } else if (menu.paused) {
+      menu.play()
+        .then(() => {
+          menuBlocked = false;
+          soundButton();
+        })
+        .catch((error) => {
+          if (error.name === 'NotAllowedError' && state.mode === 'home' && menu.paused) {
+            menuBlocked = true;
+            soundButton();
+          }
+        });
+    }
+  }
+  function toggleMute() {
+    if (!menuBlocked || opt.mute || !opt.music) opt.mute = !opt.mute;
+    save();
+  }
   let audio, noise;
   function unlockAudio() {
     if (!audio) {
@@ -124,8 +157,8 @@ function createMixer(app) {
     song.muted = opt.mute || !opt.music;
     dialogue.volume = opt.voice / 100;
     dialogue.muted = opt.mute || !opt.voice;
-    $('soundBtn').innerHTML = `<svg><use href="#${opt.mute ? 'silent' : 'sound'}"/></svg>`;
-    $('soundBtn').ariaLabel = T(opt.mute ? 'unmute' : 'mute');
+    soundButton();
+    syncMenuMusic();
   }
   function tempo(slow) {
     const rate = slow ? Rules.feedback.rate : 1;
@@ -142,5 +175,8 @@ function createMixer(app) {
     $('stage').classList.toggle('slow', slow);
   }
 
-  return { unlockAudio, sound, impact, meteorPass, meteorBlast, charm, speak, silence, save, tempo };
+  return {
+    unlockAudio, sound, impact, meteorPass, meteorBlast, charm, speak, silence, save, tempo,
+    syncMenuMusic, toggleMute,
+  };
 }

@@ -38,7 +38,9 @@ home → loading → playing → outro → end → home or loading
               paused → count → playing
 ```
 
-`controller.sync()` reads the song playhead in seconds and converts it to fractional beats (`currentTime × BPM / 60`). This happens before input judgment and before drawing. `Siege.advance()` catches up integer beats in order, even after a slow frame. Combat uses unadjusted beats; only the rhythm check sees the input offset. Effects use song seconds. Only the menu and post-song outro run without a live music clock.
+`controller.sync()` reads the battle song playhead in seconds and converts it to fractional beats (`currentTime × BPM / 60`). This happens before input judgment and before drawing. `Siege.advance()` catches up integer beats in order, even after a slow frame. Combat uses unadjusted beats; only the rhythm check sees the input offset. Effects use song seconds. The post-song outro runs on elapsed time.
+
+`#menuSong` loops independently at 90 BPM. `audio.syncMenuMusic()` plays it only on the visible home screen, including the guide and settings. The menu performers and light pulses follow its playhead, with elapsed time as a silent fallback. The city and sweeping lamps always use elapsed time so they don't jump when the track loops. Browsers that block autoplay get a **Play music** button until the first successful gesture.
 
 For Mia's attack, `warning` holds an absolute deadline. `Rules.feedback` defines the wind-up, slow interval, permitted input window and playback rate. As the deadline approaches, `audio.tempo()` slows the media element, so soldiers, music, particles and incoming attacks slow together. Do not multiply the simulation delta by the rate again. Q has no normal cast or cooldown. `Siege.deflect` gates both the shield button and keyboard action. A successful Q clears the warning and blocks the hit; missing the deadline costs 20 HP.
 

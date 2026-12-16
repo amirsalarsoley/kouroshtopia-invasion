@@ -3,7 +3,7 @@
 function bindInputs(app) {
   const { state, opt, $ } = app;
   const { start, home, pause, resume, back, sync, command } = app.controller;
-  const { save } = app.audio;
+  const { save, syncMenuMusic, toggleMute } = app.audio;
   const { panel } = app.panels;
   const { labels, refresh } = app.hud;
   const { trade, selectCell } = app.shop;
@@ -13,10 +13,7 @@ function bindInputs(app) {
     opt.fa = !opt.fa;
     labels();
   };
-  $('soundBtn').onclick = () => {
-    opt.mute = !opt.mute;
-    save();
-  };
+  $('soundBtn').onclick = toggleMute;
   $('settings').onclick = () => panel('settings');
   $('guide').onclick = () => panel('guide');
   $('fullscreen').onclick = async () => {
@@ -110,8 +107,12 @@ function bindInputs(app) {
     )
       start();
   });
+  // A browser may defer audible playback until the first user gesture.
+  window.addEventListener('click', syncMenuMusic, { once: true });
+  window.addEventListener('keydown', syncMenuMusic, { once: true });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) pause();
+    syncMenuMusic();
   });
   window.addEventListener('resize', () => {
     if (innerHeight > innerWidth) pause();

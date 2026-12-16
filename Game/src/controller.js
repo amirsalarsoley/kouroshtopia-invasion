@@ -3,6 +3,7 @@
 function createController(app) {
   const { state, scene, song, opt, $ } = app;
   const { BPM, END, prices } = Rules;
+  const menu = $('menuSong');
   const { tr, hints } = app.text;
   const { tempo, silence, unlockAudio, speak, sound, save } = app.audio;
   const { notice, cameraMode, refresh, updateTime } = app.hud;
@@ -20,6 +21,7 @@ function createController(app) {
     tempo(false);
     resetPoses();
     state.mode = 'home';
+    app.audio.syncMenuMusic();
     state.game = null;
     panel('');
     $('hud').hidden = true;
@@ -36,6 +38,7 @@ function createController(app) {
     tempo(false);
     song.currentTime = 0;
     state.mode = 'loading';
+    app.audio.syncMenuMusic();
     panel('');
     resetPoses();
     $('tooltip').hidden = true;
@@ -182,8 +185,10 @@ function createController(app) {
     scene.dust = [];
   }
   function frame() {
-    if (state.mode === 'home') scene.draw(null, true, 0, opt.low);
-    else if (state.mode === 'playing') {
+    if (state.mode === 'home') {
+      const seconds = menu.paused || menu.readyState < 2 ? performance.now() / 1000 : menu.currentTime;
+      scene.draw(null, true, (seconds * BPM) / 60, opt.low);
+    } else if (state.mode === 'playing') {
       const input = sync();
       updateTime();
       scene.draw(state.game, false, input, opt.low);

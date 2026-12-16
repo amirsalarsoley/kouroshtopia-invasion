@@ -116,10 +116,10 @@ const Concert = (() => {
     glow(c, u, v, 43, color, power);
     glow(c, u, v + 1, 17, '#fff0cd', power * .87);
   }
-  function lights(b, active, low) {
+  function lights(b, active, low, pulse) {
     const heavy = active && heavyPart(b);
     const t = low ? 0 : b;
-    const power = (heavy ? .86 : .67) + (low ? 0 : .12 * cos(tau * b));
+    const power = (heavy ? .86 : .67) + (low ? 0 : .24 * (pulse - .5));
     const tint = heavy ? (b >= 256 ? '#bb5bff' : '#ff4737') : '#79bcff';
     lamp(344, 141, 289 + 216 * sin(.47 * t - .52), '#ffbf68', power);
     lamp(435, 111, 580 + 323 * sin(.41 * t + 1.6), tint, power);

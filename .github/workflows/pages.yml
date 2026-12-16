@@ -23,6 +23,7 @@ jobs:
       - name: Select the public soundtrack
         run: |
           test -s Game/art/clockwork.mp3
+          test -s Game/art/menu.mp3
           test ! -e Game/art/siege.mp3
           sed -i '/src="art\/siege.mp3"/d' Game/index.html
       - uses: actions/upload-pages-artifact@v5

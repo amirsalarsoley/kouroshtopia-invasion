@@ -1,6 +1,8 @@
-# Iron Refrain
+# Iron Refrain & Before the Breach
 
 The public version of Kouroshtopia plays `Game/art/clockwork.mp3`. This is a pre-rendered original instrumental. Neither the player nor the renderer needs the local licensed track.
+
+`menu.py` scores and renders **Before the Breach** (`Game/art/menu.mp3`), a separate 64-second menu loop at 90 BPM. It uses the same guitars, cabinets and kit, with ringing arpeggios, a half-time middle riff and a higher guitar answer. Cymbal, delay and room tails wrap back into the opening bar.
 
 `score.py` contains the riffs and lead parts. `render.py` performs and mixes them offline. The clock is 90 BPM, with 180 BPM double-time passages. At 44.1 kHz each sixteenth is 7,350 frames. The 81 bars total 9,525,600 stereo frames (216 seconds).
 
@@ -21,6 +23,7 @@ Run from the repository root, replacing `CACHE` with a folder outside the reposi
 python -m pip install numpy==2.4.6 scipy==1.17.1 soundfile==0.14.0 imageio-ffmpeg==0.8.2
 python -B develop/Audio/instruments.py CACHE
 python -B develop/Audio/render.py CACHE Game/art/clockwork.mp3
+python -B develop/Audio/menu.py CACHE Game/art/menu.mp3
 ```
 
 The two rhythm takes use separate instruments, pick timing, detuning and cabinets. The bass combines a downshifted pick attack with a low fundamental; the lead has bends, vibrato and a dotted-eighth delay. After changing the score, check the three heavy entrances against `heavyPart()` in `Game/src/render/canvas.js`. Update the cache key in `Game/index.html` when replacing a published mix.
